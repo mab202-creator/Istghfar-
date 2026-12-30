@@ -28,7 +28,7 @@
     <header class="bg-white/90 backdrop-blur border border-emerald-900/10 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl md:text-2xl font-extrabold text-emerald-950">عدّاد الاستغفار اليومي المشترك</h1>
-        <p id="syncStatusLabel" class="text-xs text-amber-800 font-bold">وضع محلي (أضف بيانات Firebase للمشاركة الحية)</p>
+        <p id="syncStatusLabel" class="text-xs text-amber-800 font-bold">جارٍ الاتصال بالعدّاد المشترك...</p>
       </div>
       <div class="flex items-center gap-2">
         <button id="soundToggleBtn" type="button" class="px-3 py-2 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">
@@ -183,7 +183,6 @@
 
   <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity z-50"></div>
 
-  <!-- Firebase Compat SDK للمشاركة الفورية بين جميع المستخدمين -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -191,14 +190,13 @@
     (function () {
       const STORAGE_KEY = 'istighfar_shared_local_v1';
 
-      // ضع بيانات مشروع Firebase هنا لتفعيل الجمع المشترك المباشر للجميع
       const SHARED_CONFIG = {
-        enabled: false,
+        enabled: true,
         roomPath: 'istighfar_community_v1',
         firebase: {
-          apiKey: '',
-          databaseURL: '',
-          projectId: ''
+          apiKey: 'AIzaSyDPTb1nFKpLeLiBJ8hHtk52NmWsecwZ-rk',
+          databaseURL: 'https://istighfar-counter-4e90d-default-rtdb.firebaseio.com',
+          projectId: 'istighfar-counter-4e90d'
         }
       };
 
@@ -341,7 +339,7 @@
           statusEl.textContent = 'متصل بالعدّاد المشترك المباشر (Firebase)';
           statusEl.className = 'text-xs text-emerald-700 font-bold';
         } else {
-          statusEl.textContent = 'وضع محلي (أضف بيانات Firebase للمشاركة الحية)';
+          statusEl.textContent = 'وضع محلي احتياطي (تعذّر الاتصال بـ Firebase)';
           statusEl.className = 'text-xs text-amber-800 font-bold';
         }
 
@@ -369,6 +367,7 @@
           }
           dbRef = firebase.database().ref(SHARED_CONFIG.roomPath || 'istighfar_community_v1');
           isFirebaseReady = true;
+          updateUI();
 
           dbRef.on('value', function (snap) {
             const data = snap.val();
@@ -386,6 +385,7 @@
           });
         } catch (e) {
           isFirebaseReady = false;
+          updateUI();
         }
       }
 
