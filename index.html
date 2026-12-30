@@ -1,1202 +1,541 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>عدّاد الاستغفار — أستغفر الله</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Tajawal', 'sans-serif'],
-                        serif: ['Amiri', 'serif'],
-                    },
-                    colors: {
-                        ivory: { 50: '#FDFCF8', 100: '#F8F5EC', 200: '#EFE9D8' },
-                        gold: { 300: '#F3D06B', 400: '#E5B943', 500: '#C8962E', 600: '#A6781E', 700: '#825B12' }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        @keyframes rippleExpand {
-            0% { transform: scale(0.95); opacity: 0.75; }
-            100% { transform: scale(1.38); opacity: 0; }
-        }
-        .ripple-ring { animation: rippleExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-        @keyframes floatGlow {
-            0%, 100% { box-shadow: 0 0 28px rgba(229, 185, 67, 0.32), inset 0 0 18px rgba(243, 208, 107, 0.15); }
-            50% { box-shadow: 0 0 46px rgba(243, 208, 107, 0.58), inset 0 0 28px rgba(243, 208, 107, 0.28); }
-        }
-
-        @keyframes shimmerGold {
-            0% { background-position: 200% center; }
-            100% { background-position: -200% center; }
-        }
-
-        .islamic-pattern-normal {
-            background-color: #F8F5EC;
-            background-image: radial-gradient(rgba(6, 78, 59, 0.06) 1px, transparent 1px),
-                              radial-gradient(rgba(200, 150, 46, 0.06) 1px, #F8F5EC 1px);
-            background-size: 28px 28px;
-            background-position: 0 0, 14px 14px;
-        }
-
-        body.friday-theme {
-            background-color: #042F24;
-            background-image:
-                radial-gradient(circle at 50% 0%, rgba(229, 185, 67, 0.22) 0%, transparent 55%),
-                repeating-linear-gradient(45deg, rgba(243, 208, 107, 0.04) 0px, rgba(243, 208, 107, 0.04) 2px, transparent 2px, transparent 18px),
-                repeating-linear-gradient(-45deg, rgba(243, 208, 107, 0.04) 0px, rgba(243, 208, 107, 0.04) 2px, transparent 2px, transparent 18px);
-        }
-
-        body.friday-theme .friday-card-glow {
-            border-color: rgba(243, 208, 107, 0.65);
-            animation: floatGlow 4s ease-in-out infinite;
-            background: linear-gradient(180deg, #FFFDF7 0%, #FAF3DF 100%);
-        }
-
-        body.friday-theme .friday-shimmer-bar {
-            background: linear-gradient(90deg, #825B12, #F3D06B, #FFF3C4, #E5B943, #825B12);
-            background-size: 200% auto;
-            animation: shimmerGold 5s linear infinite;
-        }
-
-        .pulse-update { animation: pulseScale 0.4s ease; }
-        @keyframes pulseScale {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.08); color: #C8962E; }
-            100% { transform: scale(1); }
-        }
-
-        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 9999px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(200, 150, 46, 0.45); border-radius: 9999px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عدّاد الاستغفار — أستغفر الله</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: radial-gradient(circle at top, #f4f1ea 0%, #e7e1d5 100%);
+      color: #1f2933;
+      min-height: 100vh;
+    }
+    .tasbih-ring {
+      background: radial-gradient(circle at 35% 25%, #23644c 0%, #0f3d2e 72%, #08241b 100%);
+      box-shadow: 0 18px 35px rgba(15, 61, 46, 0.28), inset 0 2px 10px rgba(255, 255, 255, 0.18);
+    }
+    .tasbih-ring:active {
+      transform: scale(0.96);
+    }
+  </style>
 </head>
-<body class="islamic-pattern-normal min-h-screen text-emerald-950 transition-colors duration-500 pb-12 selection:bg-gold-300 selection:text-emerald-950">
+<body class="p-4 md:p-6">
+  <div class="max-w-3xl mx-auto space-y-5">
+    <!-- الشريط العلوي -->
+    <header class="bg-white/90 backdrop-blur border border-emerald-900/10 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl md:text-2xl font-extrabold text-emerald-950">عدّاد الاستغفار اليومي</h1>
+        <p class="text-xs text-slate-600">الأستاذ محمد الشريدة • متابعة يومية حتى المغرب</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="soundToggleBtn" type="button" class="px-3 py-2 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">
+          الصوت: مفعّل
+        </button>
+        <button id="openShareBtn" type="button" class="px-3 py-2 rounded-xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">
+          بطاقة صورة
+        </button>
+        <button id="openAdminModalBtn" type="button" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800">
+          الإعدادات
+        </button>
+      </div>
+    </header>
 
-    <!-- شريط علوي للتحكم السريع -->
-    <div class="max-w-lg mx-auto px-4 pt-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-md px-3 py-2 rounded-2xl shadow-xs border border-gold-500/25">
-            <button type="button" id="toggleFridayPreviewBtn"
-                class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-gold-500/40 transition-all cursor-pointer">
-                <span id="previewIcon">✨</span>
-                <span id="previewBtnText">ثيم الجمعة</span>
-            </button>
-
-            <div class="flex items-center gap-1.5">
-                <button type="button" id="toggleSoundBtn" title="تشغيل/كتم صوت السبحة"
-                    class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-emerald-900 border border-gold-500/25 transition-all cursor-pointer">
-                    <span id="soundIcon">🔊</span>
-                    <span id="soundText" class="hidden sm:inline">الصوت</span>
-                </button>
-
-                <button type="button" id="openAdminModalBtn"
-                    class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-800/15 transition-all cursor-pointer">
-                    <svg class="w-4 h-4 text-emerald-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"></path>
-                    </svg>
-                    <span>المغرب والإعدادات</span>
-                </button>
-            </div>
+    <!-- المؤقت والهدف اليومي -->
+    <section class="bg-white/95 border border-emerald-900/10 rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-sm">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="font-bold text-slate-700">مشاركات اليوم: <span id="participantsCount">0</span></span>
+          <span id="maghribSourceLabel" class="text-xs text-slate-500">(المغرب تلقائي)</span>
         </div>
-    </div>
-
-    <!-- الحاوية الرئيسية -->
-    <div class="max-w-lg mx-auto px-4 pt-4 space-y-5">
-
-        <!-- لافتة يوم الجمعة -->
-        <section id="fridayBannerSection" class="hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-l from-emerald-950 via-emerald-900 to-emerald-950 border-2 border-gold-400/70 text-center shadow-xl relative overflow-hidden">
-            <div class="friday-shimmer-bar absolute top-0 inset-x-0 h-1.5"></div>
-            <div class="inline-flex items-center gap-1.5 bg-gold-400/20 border border-gold-300/40 text-gold-300 text-xs font-extrabold px-3.5 py-1 rounded-full mb-2">
-                <span>✨ يوم الجمعة المبارك — أكثروا من الاستغفار ✨</span>
-            </div>
-            <p class="font-serif text-base sm:text-lg text-ivory-50 leading-relaxed px-1">
-                ﴿فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا • يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا﴾
-            </p>
-            <p id="fridayPreviewNotice" class="hidden text-[11px] text-gold-300/90 mt-2 bg-black/25 inline-block px-3 py-0.5 rounded-full">
-                وضع المعاينة نشط — اضغط «إنهاء المعاينة» بالأعلى للعودة
-            </p>
-        </section>
-
-        <!-- بطاقة الترويسة والمجموع + الهدف اليومي + العد التنازلي -->
-        <header class="friday-card-glow bg-white rounded-3xl p-6 shadow-lg border border-gold-500/25 text-center relative overflow-hidden transition-all duration-500">
-            <div class="friday-shimmer-bar absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-800 via-gold-500 to-emerald-800"></div>
-
-            <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
-                <span id="currentDayNameBadge" class="bg-emerald-900 text-gold-300 text-xs font-bold px-3.5 py-1 rounded-full shadow-xs">
-                    يوم ...
-                </span>
-                <span id="currentIslamicDateLabel" class="bg-ivory-100 text-emerald-900 text-xs font-semibold px-3 py-1 rounded-full border border-gold-500/25">
-                    ...
-                </span>
-            </div>
-
-            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-emerald-950 mb-1">
-                أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ
-            </h1>
-            <p class="text-xs sm:text-sm text-emerald-800/80 mb-4">
-                عدّاد الاستغفار اليومي • يُصفّر تلقائياً عند أذان المغرب
-            </p>
-
-            <!-- إجمالي اليوم + شريط التقدم نحو الهدف -->
-            <div class="bg-gradient-to-b from-ivory-50 to-ivory-100/80 rounded-2xl p-4 border border-gold-500/30 space-y-3">
-                <p class="text-xs font-bold text-emerald-800">مجموع الاستغفار اليوم (حتى أذان المغرب)</p>
-                <div class="flex items-center justify-center gap-2">
-                    <span id="dailyTotalDisplay" class="text-5xl sm:text-6xl font-black text-emerald-950 tracking-tight tabular-nums inline-block">
-                        0
-                    </span>
-                </div>
-
-                <!-- شريط التقدم -->
-                <div class="text-right space-y-1.5 pt-1">
-                    <div class="flex items-center justify-between text-[11px] font-bold text-emerald-900">
-                        <span>الهدف اليومي: <strong id="dailyGoalDisplay">10,000</strong></span>
-                        <span id="goalPercentDisplay" class="text-gold-600">0%</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-emerald-950/10 rounded-full overflow-hidden">
-                        <div id="goalProgressBar" class="h-full bg-gradient-to-l from-gold-500 via-gold-400 to-emerald-700 rounded-full transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <div class="inline-flex items-center gap-1.5 bg-white border border-gold-500/30 px-3.5 py-1 rounded-full text-xs text-emerald-950 shadow-2xs">
-                    <span>🌟 المجموع التراكمي العام:</span>
-                    <strong id="allTimeTotalDisplay" class="font-extrabold text-gold-600 tabular-nums">0</strong>
-                    <span>استغفار</span>
-                </div>
-            </div>
-
-            <!-- العد التنازلي لأذان المغرب -->
-            <div class="mt-4 bg-emerald-950 text-ivory-50 rounded-2xl p-3.5 border border-gold-400/40 shadow-inner">
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
-                    <div class="text-right">
-                        <p class="text-xs font-bold text-gold-300 flex items-center justify-center sm:justify-start gap-1.5">
-                            <span>🕌 المتبقي لأذان المغرب (التصفير اليومي):</span>
-                        </p>
-                        <p class="text-[11px] text-ivory-200/80 mt-0.5 text-center sm:text-right">
-                            المعتمد: <strong id="maghribTimeDisplay" class="text-white">5:30 م</strong>
-                            <span id="maghribSourceBadge" class="text-gold-300/90 text-[10px] mr-1">(يدوي)</span>
-                        </p>
-                    </div>
-
-                    <div class="flex items-center gap-1.5 font-black text-sm sm:text-base tabular-nums" dir="ltr">
-                        <div class="bg-emerald-900/90 border border-gold-400/30 px-2.5 py-1.5 rounded-xl text-center min-w-[46px]">
-                            <span id="cdHours" class="text-gold-300">00</span>
-                            <span class="block text-[9px] font-normal text-ivory-200/75">ساعة</span>
-                        </div>
-                        <span class="text-gold-400 font-bold">:</span>
-                        <div class="bg-emerald-900/90 border border-gold-400/30 px-2.5 py-1.5 rounded-xl text-center min-w-[46px]">
-                            <span id="cdMinutes" class="text-gold-300">00</span>
-                            <span class="block text-[9px] font-normal text-ivory-200/75">دقيقة</span>
-                        </div>
-                        <span class="text-gold-400 font-bold">:</span>
-                        <div class="bg-emerald-900/90 border border-gold-400/30 px-2.5 py-1.5 rounded-xl text-center min-w-[46px]">
-                            <span id="cdSeconds" class="text-white">00</span>
-                            <span class="block text-[9px] font-normal text-ivory-200/75">ثانية</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- شريط حالة المزامنة ومشاركات اليوم -->
-            <div class="flex items-center justify-center gap-4 text-xs text-gray-500 mt-3.5">
-                <span class="inline-flex items-center gap-1 bg-ivory-100 px-3 py-1 rounded-full text-emerald-900 font-semibold">
-                    👥 مشاركات اليوم: <strong id="participantsCountDisplay">0</strong>
-                </span>
-                <span class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>جاهز ويعمل</span>
-                </span>
-            </div>
-        </header>
-
-        <!-- بطاقة الاستغفار التفاعلي -->
-        <main class="space-y-5">
-            <section class="friday-card-glow bg-white rounded-3xl p-6 shadow-lg border border-emerald-900/10 space-y-4 transition-all duration-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-base font-extrabold text-emerald-950">عدّادك الشخصي الحالي</h2>
-                        <p class="text-xs text-gray-500">اختر الصيغة واستغفر بالضغط على الزر</p>
-                    </div>
-                    <button type="button" id="resetSessionBtn"
-                        class="text-xs font-bold text-gray-400 hover:text-red-600 px-2.5 py-1.5 rounded-xl hover:bg-red-50 transition-colors cursor-pointer">
-                        تصفير عدّادي
-                    </button>
-                </div>
-
-                <!-- تنوّع صيغ الاستغفار -->
-                <div class="flex flex-wrap gap-1.5 justify-center" id="dhikrSelector">
-                    <button type="button" data-dhikr="أستغفر الله"
-                        class="dhikr-pill px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-900 text-gold-300 border border-emerald-900 transition-all cursor-pointer">
-                        أستغفر الله
-                    </button>
-                    <button type="button" data-dhikr="أستغفر الله العظيم وأتوب إليه"
-                        class="dhikr-pill px-3 py-1.5 rounded-full text-xs font-bold bg-ivory-100 text-emerald-950 border border-gold-500/25 hover:bg-emerald-50 transition-all cursor-pointer">
-                        العظيم وأتوب إليه
-                    </button>
-                    <button type="button" data-dhikr="رب اغفر لي وتب عليّ"
-                        class="dhikr-pill px-3 py-1.5 rounded-full text-xs font-bold bg-ivory-100 text-emerald-950 border border-gold-500/25 hover:bg-emerald-50 transition-all cursor-pointer">
-                        رب اغفر لي وتب عليّ
-                    </button>
-                    <button type="button" data-dhikr="اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك..."
-                        class="dhikr-pill px-3 py-1.5 rounded-full text-xs font-bold bg-ivory-100 text-emerald-950 border border-gold-500/25 hover:bg-emerald-50 transition-all cursor-pointer">
-                        سيد الاستغفار
-                    </button>
-                </div>
-
-                <p id="activeDhikrFullText" class="text-center font-serif text-base text-emerald-900 bg-ivory-50 border border-gold-500/20 rounded-2xl py-2 px-3">
-                    أستغفر الله
-                </p>
-
-                <!-- الزر الدائري الكبير -->
-                <div class="flex flex-col items-center justify-center py-1">
-                    <div class="relative flex items-center justify-center">
-                        <div id="rippleContainer" class="absolute inset-0 pointer-events-none"></div>
-                        <button type="button" id="mainTasbihBtn"
-                            class="relative z-10 w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 text-white shadow-xl border-4 border-gold-400/70 flex flex-col items-center justify-center active:scale-95 transition-transform duration-150 select-none cursor-pointer group">
-                            <span id="btnDhikrShort" class="text-xs font-medium text-gold-300 mb-1">أستغفر الله</span>
-                            <span id="sessionCountDisplay" class="text-4xl sm:text-5xl font-black tabular-nums tracking-tight text-white">
-                                0
-                            </span>
-                            <span class="mt-2 text-[11px] bg-white/10 px-3 py-0.5 rounded-full text-ivory-100 group-hover:bg-gold-400/25 transition-colors">
-                                +1 استغفار
-                            </span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- أزرار الإضافة السريعة -->
-                <div id="quickAddSection" class="grid grid-cols-3 gap-2.5">
-                    <button type="button" data-add="10"
-                        class="quick-add-btn py-2.5 px-3 rounded-2xl bg-ivory-100 hover:bg-emerald-900 hover:text-white text-emerald-950 font-extrabold text-sm border border-gold-500/25 transition-all active:scale-95 cursor-pointer">
-                        +10
-                    </button>
-                    <button type="button" data-add="50"
-                        class="quick-add-btn py-2.5 px-3 rounded-2xl bg-ivory-100 hover:bg-emerald-900 hover:text-white text-emerald-950 font-extrabold text-sm border border-gold-500/25 transition-all active:scale-95 cursor-pointer">
-                        +50
-                    </button>
-                    <button type="button" data-add="100"
-                        class="quick-add-btn py-2.5 px-3 rounded-2xl bg-ivory-100 hover:bg-emerald-900 hover:text-white text-emerald-950 font-extrabold text-sm border border-gold-500/25 transition-all active:scale-95 cursor-pointer">
-                        +100
-                    </button>
-                </div>
-
-                <div id="adminRestrictionNotice" class="hidden bg-amber-50/90 border border-gold-500/35 text-emerald-950 text-xs font-medium px-3.5 py-2.5 rounded-2xl text-center leading-relaxed">
-                    <span id="adminRestrictionText">تم إيقاف بعض خيارات الإضافة مؤقتاً من قِبل المشرف 🌿</span>
-                </div>
-
-                <div class="space-y-3 pt-2 border-t border-ivory-200">
-                    <div id="customAmountSection" class="flex gap-2">
-                        <input type="number" id="customAmountInput" min="1" max="1000000" inputmode="numeric"
-                            placeholder="أو اكتب عدداً مخصصاً (مثلاً: 300)..."
-                            class="flex-1 px-4 py-2.5 rounded-2xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-medium">
-                        <button type="button" id="applyCustomBtn"
-                            class="px-4 py-2.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm transition-colors shrink-0 cursor-pointer">
-                            إضافة
-                        </button>
-                    </div>
-
-                    <div>
-                        <input type="text" id="participantName" maxlength="35"
-                            placeholder="اسمك أو كنيتك (اختياري — يُسجل كـ «فاعل خير»)"
-                            class="w-full px-4 py-2.5 rounded-2xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm">
-                    </div>
-
-                    <button type="button" id="submitContributionBtn"
-                        class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-l from-gold-600 via-gold-500 to-gold-600 hover:brightness-105 text-emerald-950 font-black text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer">
-                        <span>إضافة استغفاراتي إلى مجموع اليوم</span>
-                        <span class="bg-emerald-950 text-gold-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full tabular-nums">
-                            +<span id="submitBadgeCount">0</span>
-                        </span>
-                    </button>
-                </div>
-            </section>
-
-            <!-- بطاقة المشاركة عبر واتساب وتوليد صورة -->
-            <section class="bg-gradient-to-l from-emerald-900 to-emerald-950 rounded-3xl p-5 text-white shadow-lg border border-gold-400/30 space-y-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-gold-400/20 border border-gold-400/40 flex items-center justify-center text-xl shrink-0">
-                        📲
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-base text-gold-300">انشر الأجر وشارك الإنجاز</h3>
-                        <p class="text-xs text-ivory-200/85">شارك رسالة الدعوة أو حمّل بطاقة صورة أنيقة للحالة</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                    <button type="button" id="shareWhatsappBtn"
-                        class="py-2.5 px-3 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-emerald-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer">
-                        <span>واتساب</span>
-                    </button>
-                    <button type="button" id="copyMessageBtn"
-                        class="py-2.5 px-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer">
-                        <span>نسخ الرسالة</span>
-                    </button>
-                    <button type="button" id="downloadCardBtn"
-                        class="py-2.5 px-3 rounded-2xl bg-gold-500/25 hover:bg-gold-500/35 text-gold-300 border border-gold-400/40 font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer">
-                        <span>🖼️ بطاقة صورة</span>
-                    </button>
-                </div>
-            </section>
-
-            <!-- سجل المساهمات والأرشيف + الإحصائيات -->
-            <section class="friday-card-glow bg-white rounded-3xl p-6 shadow-lg border border-emerald-900/10 transition-all duration-500">
-                <div class="flex items-center gap-2 bg-ivory-100 p-1.5 rounded-2xl mb-4">
-                    <button type="button" id="tabCurrentDayBtn"
-                        class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-xs transition-all cursor-pointer">
-                        مساهمات اليوم الحالي
-                    </button>
-                    <button type="button" id="tabArchiveBtn"
-                        class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:text-emerald-900 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                        <span>الأرشيف والإحصائيات</span>
-                        <span id="archiveCountBadge" class="bg-emerald-800/10 text-emerald-900 text-[11px] px-2 py-0.5 rounded-full">0</span>
-                    </button>
-                </div>
-
-                <div id="currentDayPanel">
-                    <div id="contributionsList" class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1">
-                        <div class="text-center py-8 text-gray-400 text-sm">
-                            لا توجد مساهمات مسجلة لليوم بعد
-                        </div>
-                    </div>
-                </div>
-
-                <div id="archivePanel" class="hidden space-y-4">
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="bg-ivory-50 border border-gold-500/25 rounded-2xl p-2.5">
-                            <span class="block text-[10px] text-gray-500 font-bold">أعلى يوم</span>
-                            <strong id="statBestDay" class="text-sm font-black text-emerald-950 tabular-nums">0</strong>
-                        </div>
-                        <div class="bg-ivory-50 border border-gold-500/25 rounded-2xl p-2.5">
-                            <span class="block text-[10px] text-gray-500 font-bold">المتوسط اليومي</span>
-                            <strong id="statAverageDay" class="text-sm font-black text-emerald-950 tabular-nums">0</strong>
-                        </div>
-                        <div class="bg-ivory-50 border border-gold-500/25 rounded-2xl p-2.5">
-                            <span class="block text-[10px] text-gray-500 font-bold">أيام متتالية 🔥</span>
-                            <strong id="statStreak" class="text-sm font-black text-gold-600 tabular-nums">0</strong>
-                        </div>
-                    </div>
-
-                    <div id="archiveList" class="space-y-2.5 max-h-64 overflow-y-auto custom-scrollbar pr-1">
-                        <div class="text-center py-8 text-gray-400 text-sm">
-                            لا توجد أيام مؤرشفة سابقة بعد
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <footer class="text-center text-xs text-emerald-900/65 mt-6 px-4">
-            <p>يُصفّر العدّاد اليومي تلقائياً عند أذان المغرب • ويُفعّل ثيم الجمعة من مغرب الخميس لمغرب الجمعة</p>
-        </footer>
-    </div>
-
-    <!-- نافذة إعدادات أذان المغرب والهدف اليومي والمشرف -->
-    <div id="adminModal" class="fixed inset-0 bg-emerald-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gold-500/40 space-y-5 relative max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-ivory-200 pb-3">
-                <h3 class="text-lg font-extrabold text-emerald-950 flex items-center gap-2">
-                    <span>🕌 الإعدادات وأذان المغرب</span>
-                </h3>
-                <button type="button" id="closeAdminModalBtn" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-xl hover:bg-gray-100 cursor-pointer">
-                    ✕
-                </button>
-            </div>
-
-            <div class="space-y-4">
-                <div>
-                    <label for="dailyGoalInput" class="block text-xs font-extrabold text-emerald-950 mb-1">
-                        الهدف اليومي للاستغفار
-                    </label>
-                    <input type="number" id="dailyGoalInput" min="100" max="10000000" step="100" value="10000"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-bold">
-                </div>
-
-                <div class="bg-ivory-50 p-3.5 rounded-2xl border border-gold-500/25 space-y-2.5">
-                    <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
-                        <div>
-                            <span class="block text-xs font-bold text-emerald-950">حساب وقت أذان المغرب تلقائياً</span>
-                            <span class="block text-[11px] text-gray-500">يتم الجلب يومياً حسب المدينة المختارة</span>
-                        </div>
-                        <input type="checkbox" id="autoMaghribToggle" checked
-                            class="w-5 h-5 accent-emerald-800 rounded-md cursor-pointer shrink-0">
-                    </label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="cityInput" value="Irbid" placeholder="المدينة (بالإنجليزية)"
-                            class="px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold">
-                        <input type="text" id="countryInput" value="Jordan" placeholder="الدولة (بالإنجليزية)"
-                            class="px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-extrabold text-emerald-950 mb-1.5">
-                        وقت أذان المغرب اليدوي (يُستخدم إذا أوقفت التلقائي)
-                    </label>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <span class="block text-[11px] text-gray-500 mb-1">الساعة (مساءً)</span>
-                            <select id="maghribHourSelect"
-                                class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-bold">
-                                <option value="16">4 مساءً (16)</option>
-                                <option value="17" selected>5 مساءً (17)</option>
-                                <option value="18">6 مساءً (18)</option>
-                                <option value="19">7 مساءً (19)</option>
-                                <option value="20">8 مساءً (20)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <span class="block text-[11px] text-gray-500 mb-1">الدقيقة</span>
-                            <select id="maghribMinuteSelect"
-                                class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm font-bold">
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-ivory-50 p-3.5 rounded-2xl border border-gold-500/25 space-y-3">
-                    <p class="text-xs font-extrabold text-emerald-950">خيارات الاستغفار المتاحة للمشاركين:</p>
-                    <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
-                        <span class="text-xs font-bold text-emerald-950">تفعيل أزرار الإضافة السريعة (+10، +50، +100)</span>
-                        <input type="checkbox" id="enableQuickAddToggle" checked
-                            class="w-5 h-5 accent-emerald-800 rounded-md cursor-pointer shrink-0">
-                    </label>
-                    <label class="flex items-center justify-between gap-3 cursor-pointer select-none border-t border-ivory-200 pt-2.5">
-                        <span class="text-xs font-bold text-emerald-950">تفعيل خانة إدخال عدد مخصص يدوياً</span>
-                        <input type="checkbox" id="enableCustomInputToggle" checked
-                            class="w-5 h-5 accent-emerald-800 rounded-md cursor-pointer shrink-0">
-                    </label>
-                </div>
-
-                <div>
-                    <label for="adminPinInput" class="block text-xs font-extrabold text-emerald-950 mb-1">
-                        رمز المشرف (للحماية)
-                    </label>
-                    <input type="password" id="adminPinInput" maxlength="20" placeholder="أدخل رمز المشرف..."
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-gray-200 focus:border-emerald-700 focus:bg-white focus:outline-none text-sm">
-                    <p id="adminPinHint" class="text-[11px] text-gray-500 mt-1">
-                        عند الحفظ لأول مرة، سيتم اعتماد هذا الرمز لحماية الإعدادات والتصفير اليدوي.
-                    </p>
-                </div>
-
-                <button type="button" id="saveScheduleSettingsBtn"
-                    class="w-full py-3 px-4 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition-colors cursor-pointer">
-                    حفظ الإعدادات
-                </button>
-            </div>
-
-            <div class="pt-4 border-t border-ivory-200 space-y-2.5">
-                <p class="text-xs font-extrabold text-red-700">تصفير يدوي فوري (بدء دورة جديدة الآن):</p>
-                <button type="button" id="manualResetNowBtn"
-                    class="w-full py-2.5 px-4 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs transition-colors cursor-pointer">
-                    تصفير عدّاد اليوم الآن وحفظه في الأرشيف
-                </button>
-            </div>
+        <div class="flex items-center gap-2 font-bold text-emerald-900" dir="ltr">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-center">
+            <div id="cdHours" class="text-lg leading-none">00</div>
+            <div class="text-[10px] text-slate-500">ساعة</div>
+          </div>
+          <span>:</span>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-center">
+            <div id="cdMinutes" class="text-lg leading-none">00</div>
+            <div class="text-[10px] text-slate-500">دقيقة</div>
+          </div>
+          <span>:</span>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-center">
+            <div id="cdSeconds" class="text-lg leading-none">00</div>
+            <div class="text-[10px] text-slate-500">ثانية</div>
+          </div>
         </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-bold text-slate-700">
+          <span>مجموع اليوم: <span id="dailyTotalDisplay">0</span></span>
+          <span>الهدف اليومي: <span id="dailyGoalDisplay">1000</span></span>
+        </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+          <div id="goalProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- العدّاد الشخصي -->
+    <section class="bg-white/95 border border-emerald-900/10 rounded-2xl p-6 shadow-sm space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">عدّادك الشخصي الحالي</h2>
+          <p class="text-xs text-slate-500">اختر الصيغة واستغفر بالضغط على الزر الدائري</p>
+        </div>
+        <button id="resetSessionBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+          تصفير عدّادي
+        </button>
+      </div>
+
+      <!-- أزرار الصيغ -->
+      <div id="phraseButtons" class="flex flex-wrap gap-2">
+        <button type="button" data-phrase="أستغفر الله" class="phrase-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-emerald-900 text-white">أستغفر الله</button>
+        <button type="button" data-phrase="أستغفر الله العظيم وأتوب إليه" class="phrase-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">العظيم وأتوب إليه</button>
+        <button type="button" data-phrase="رب اغفر لي وتب علي" class="phrase-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">رب اغفر لي وتب علي</button>
+        <button type="button" data-phrase="سيّد الاستغفار" class="phrase-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">سيّد الاستغفار</button>
+      </div>
+
+      <div class="text-center py-2 px-4 rounded-xl bg-amber-50/70 border border-amber-200/70 text-lg font-extrabold text-emerald-950" id="activePhraseDisplay">
+        أستغفر الله
+      </div>
+
+      <!-- الزر الدائري -->
+      <div class="flex justify-center">
+        <button id="mainTasbihBtn" type="button" class="tasbih-ring w-52 h-52 rounded-full text-white flex flex-col items-center justify-center gap-1 transition-transform cursor-pointer select-none">
+          <span id="ringPhraseLabel" class="text-xs text-emerald-100/90 font-medium">أستغفر الله</span>
+          <span id="sessionCountDisplay" class="text-5xl font-extrabold tracking-tight">0</span>
+          <span class="text-xs bg-white/15 px-3 py-0.5 rounded-full">1+ استغفار</span>
+        </button>
+      </div>
+
+      <!-- الإضافة السريعة -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" data-add="10" class="quick-add-btn py-2.5 rounded-xl font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">10+</button>
+        <button type="button" data-add="50" class="quick-add-btn py-2.5 rounded-xl font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">50+</button>
+        <button type="button" data-add="100" class="quick-add-btn py-2.5 rounded-xl font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">100+</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="customAddInput" type="number" min="1" value="10" class="sm:w-32 px-3 py-2.5 rounded-xl border border-slate-300 text-center font-bold" />
+        <button id="customAddBtn" type="button" class="px-5 py-2.5 rounded-xl font-bold bg-emerald-600 text-white hover:bg-emerald-700">إضافة</button>
+        <input id="contributorNameInput" type="text" placeholder="اسمك أو بريدك (اختياري)" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      </div>
+
+      <button id="submitToDailyBtn" type="button" class="w-full py-3.5 rounded-2xl font-extrabold text-white bg-amber-600 hover:bg-amber-700 shadow">
+        إضافة استغفاراتي إلى مجموع اليوم (<span id="pendingSubmitCount">0</span>+)
+      </button>
+    </section>
+
+    <!-- الأرشيف -->
+    <section class="bg-white/90 border border-emerald-900/10 rounded-2xl p-5 shadow-sm">
+      <h3 class="text-base font-extrabold text-slate-900 mb-3">أرشيف الأيام السابقة</h3>
+      <div id="archiveList" class="space-y-2 text-sm text-slate-600">
+        <div class="text-slate-400">لا توجد سجلات محفوظة بعد.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- نافذة الإعدادات -->
+  <div id="adminModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">إعدادات العدّاد</h3>
+        <button id="closeAdminModalBtn" type="button" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">الهدف اليومي</label>
+          <input id="goalInput" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">وقت المغرب اليدوي (HH:MM)</label>
+          <input id="maghribTimeInput" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="useAutoMaghribInput" type="checkbox" class="rounded" />
+          <label for="useAutoMaghribInput" class="font-bold">تحديث وقت المغرب تلقائياً (عمّان / الأردن)</label>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button id="saveAdminBtn" type="button" class="flex-1 py-2.5 rounded-xl font-bold bg-emerald-700 text-white hover:bg-emerald-800">حفظ الإعدادات</button>
+        <button id="archiveAndResetDailyBtn" type="button" class="py-2.5 px-3 rounded-xl font-bold bg-amber-100 text-amber-900 hover:bg-amber-200">أرشفة وتصفير اليوم</button>
+      </div>
     </div>
+  </div>
 
-    <div id="toastNotification"
-        class="fixed bottom-5 inset-x-4 max-w-md mx-auto bg-emerald-950 text-white px-4 py-3 rounded-2xl shadow-2xl border border-gold-400/50 flex items-center justify-center text-center text-sm font-bold z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-        <span id="toastMessage">تمت الإضافة بنجاح</span>
+  <!-- نافذة بطاقة الصورة -->
+  <div id="shareModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">بطاقة مشاركة الاستغفار</h3>
+        <button id="closeShareModalBtn" type="button" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+      </div>
+      <canvas id="shareCanvas" width="800" height="450" class="w-full rounded-xl border border-slate-200"></canvas>
+      <div class="flex gap-2">
+        <button id="downloadCardBtn" type="button" class="flex-1 py-2.5 rounded-xl font-bold bg-emerald-700 text-white hover:bg-emerald-800">تحميل الصورة</button>
+      </div>
     </div>
-
-    <canvas id="shareCardCanvas" width="1080" height="1080" class="hidden"></canvas>
-
-    <script>
-        (function () {
-            const STORAGE_KEY = 'istighfar_counter_clean_v3';
-            const ARABIC_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-
-            let state = {
-                sessionCount: 0,
-                currentDayTotal: 0,
-                allTimeTotal: 0,
-                cycleId: '',
-                manualOffset: 0,
-                activeDhikr: 'أستغفر الله',
-                soundEnabled: true,
-                contributions: [],
-                archive: [],
-                config: {
-                    dailyGoal: 10000,
-                    autoMaghrib: true,
-                    city: 'Irbid',
-                    country: 'Jordan',
-                    maghribHour: 17,
-                    maghribMinute: 30,
-                    adminPin: null,
-                    enableQuickAdd: true,
-                    enableCustomInput: true
-                }
-            };
-
-            let isFridayPreviewMode = false;
-            let toastTimeout = null;
-            let audioCtx = null;
-
-            const el = (id) => document.getElementById(id);
-
-            const toggleFridayPreviewBtn = el('toggleFridayPreviewBtn');
-            const previewIcon = el('previewIcon');
-            const previewBtnText = el('previewBtnText');
-            const fridayBannerSection = el('fridayBannerSection');
-            const fridayPreviewNotice = el('fridayPreviewNotice');
-
-            const toggleSoundBtn = el('toggleSoundBtn');
-            const soundIcon = el('soundIcon');
-            const soundText = el('soundText');
-
-            const openAdminModalBtn = el('openAdminModalBtn');
-            const closeAdminModalBtn = el('closeAdminModalBtn');
-            const adminModal = el('adminModal');
-
-            const currentDayNameBadge = el('currentDayNameBadge');
-            const currentIslamicDateLabel = el('currentIslamicDateLabel');
-            const dailyTotalDisplay = el('dailyTotalDisplay');
-            const dailyGoalDisplay = el('dailyGoalDisplay');
-            const goalPercentDisplay = el('goalPercentDisplay');
-            const goalProgressBar = el('goalProgressBar');
-            const allTimeTotalDisplay = el('allTimeTotalDisplay');
-            const maghribTimeDisplay = el('maghribTimeDisplay');
-            const maghribSourceBadge = el('maghribSourceBadge');
-            const cdHours = el('cdHours');
-            const cdMinutes = el('cdMinutes');
-            const cdSeconds = el('cdSeconds');
-            const participantsCountDisplay = el('participantsCountDisplay');
-
-            const resetSessionBtn = el('resetSessionBtn');
-            const mainTasbihBtn = el('mainTasbihBtn');
-            const btnDhikrShort = el('btnDhikrShort');
-            const activeDhikrFullText = el('activeDhikrFullText');
-            const sessionCountDisplay = el('sessionCountDisplay');
-            const rippleContainer = el('rippleContainer');
-            const quickAddSection = el('quickAddSection');
-            const customAmountSection = el('customAmountSection');
-            const adminRestrictionNotice = el('adminRestrictionNotice');
-            const adminRestrictionText = el('adminRestrictionText');
-            const customAmountInput = el('customAmountInput');
-            const applyCustomBtn = el('applyCustomBtn');
-            const participantNameInput = el('participantName');
-            const submitContributionBtn = el('submitContributionBtn');
-            const submitBadgeCount = el('submitBadgeCount');
-
-            const shareWhatsappBtn = el('shareWhatsappBtn');
-            const copyMessageBtn = el('copyMessageBtn');
-            const downloadCardBtn = el('downloadCardBtn');
-
-            const tabCurrentDayBtn = el('tabCurrentDayBtn');
-            const tabArchiveBtn = el('tabArchiveBtn');
-            const archiveCountBadge = el('archiveCountBadge');
-            const currentDayPanel = el('currentDayPanel');
-            const archivePanel = el('archivePanel');
-            const contributionsList = el('contributionsList');
-            const archiveList = el('archiveList');
-            const statBestDay = el('statBestDay');
-            const statAverageDay = el('statAverageDay');
-            const statStreak = el('statStreak');
-
-            const dailyGoalInput = el('dailyGoalInput');
-            const autoMaghribToggle = el('autoMaghribToggle');
-            const cityInput = el('cityInput');
-            const countryInput = el('countryInput');
-            const maghribHourSelect = el('maghribHourSelect');
-            const maghribMinuteSelect = el('maghribMinuteSelect');
-            const enableQuickAddToggle = el('enableQuickAddToggle');
-            const enableCustomInputToggle = el('enableCustomInputToggle');
-            const adminPinInput = el('adminPinInput');
-            const adminPinHint = el('adminPinHint');
-            const saveScheduleSettingsBtn = el('saveScheduleSettingsBtn');
-            const manualResetNowBtn = el('manualResetNowBtn');
-
-            const toastNotification = el('toastNotification');
-            const toastMessage = el('toastMessage');
-
-            function populateMinuteSelect() {
-                maghribMinuteSelect.innerHTML = '';
-                for (let m = 0; m < 60; m++) {
-                    const opt = document.createElement('option');
-                    opt.value = String(m);
-                    opt.textContent = String(m).padStart(2, '0');
-                    maghribMinuteSelect.appendChild(opt);
-                }
-            }
-
-            function showToast(msg) {
-                toastMessage.textContent = msg;
-                toastNotification.classList.remove('translate-y-24', 'opacity-0');
-                toastNotification.classList.add('translate-y-0', 'opacity-100');
-                clearTimeout(toastTimeout);
-                toastTimeout = setTimeout(() => {
-                    toastNotification.classList.remove('translate-y-0', 'opacity-100');
-                    toastNotification.classList.add('translate-y-24', 'opacity-0');
-                }, 2600);
-            }
-
-            function playClickFeedback() {
-                try {
-                    if (navigator.vibrate) navigator.vibrate(15);
-                } catch (_) {}
-                if (!state.soundEnabled) return;
-                try {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioContextClass) return;
-                    if (!audioCtx) audioCtx = new AudioContextClass();
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(580, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + 0.045);
-                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 0.055);
-                } catch (_) {}
-            }
-
-            function formatMaghrib12h(hour24, minute) {
-                const period = hour24 >= 12 ? 'م' : 'ص';
-                const h12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
-                return h12 + ':' + String(minute).padStart(2, '0') + ' ' + period;
-            }
-
-            function fetchAutoMaghribTime() {
-                if (!state.config.autoMaghrib) {
-                    maghribSourceBadge.textContent = '(يدوي)';
-                    return;
-                }
-                const city = encodeURIComponent(state.config.city || 'Irbid');
-                const country = encodeURIComponent(state.config.country || 'Jordan');
-                fetch('https://api.aladhan.com/v1/timingsByCity?city=' + city + '&country=' + country + '&method=23')
-                    .then(res => res.json())
-                    .then(data => {
-                        const rawMaghrib = data && data.data && data.data.timings && data.data.timings.Maghrib;
-                        if (rawMaghrib && rawMaghrib.includes(':')) {
-                            const parts = rawMaghrib.split(':');
-                            const h = parseInt(parts[0], 10);
-                            const m = parseInt(parts[1], 10);
-                            if (!isNaN(h) && !isNaN(m)) {
-                                state.config.maghribHour = h;
-                                state.config.maghribMinute = m;
-                                maghribSourceBadge.textContent = '(تلقائي — ' + state.config.city + ')';
-                                saveLocalState();
-                                updateUI();
-                            }
-                        }
-                    })
-                    .catch(() => {
-                        maghribSourceBadge.textContent = '(احتياطي يدوي)';
-                    });
-            }
-
-            function getCycleData(now) {
-                now = now || new Date();
-                const h = Number(state.config.maghribHour) || 17;
-                const m = Number(state.config.maghribMinute) || 30;
-                const offset = Number(state.manualOffset) || 0;
-
-                const todayMaghrib = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
-                let shariaDate, nextMaghrib;
-
-                if (now >= todayMaghrib) {
-                    shariaDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12, 0, 0);
-                    nextMaghrib = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h, m, 0, 0);
-                } else {
-                    shariaDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
-                    nextMaghrib = todayMaghrib;
-                }
-
-                const y = shariaDate.getFullYear();
-                const mo = String(shariaDate.getMonth() + 1).padStart(2, '0');
-                const d = String(shariaDate.getDate()).padStart(2, '0');
-                const cycleId = y + '-' + mo + '-' + d + '-off' + offset;
-                const dayName = ARABIC_DAYS[shariaDate.getDay()];
-
-                let hijriText = '';
-                try {
-                    hijriText = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
-                        day: 'numeric', month: 'long', year: 'numeric'
-                    }).format(shariaDate);
-                } catch (_) {}
-
-                let gregorianText = '';
-                try {
-                    gregorianText = new Intl.DateTimeFormat('ar-JO', {
-                        day: 'numeric', month: 'short', year: 'numeric'
-                    }).format(shariaDate);
-                } catch (_) {
-                    gregorianText = shariaDate.toISOString().slice(0, 10);
-                }
-
-                const isAutoFriday = shariaDate.getDay() === 5;
-                return { cycleId, dayName, hijriText, gregorianText, nextMaghrib, isAutoFriday };
-            }
-
-            function archiveCurrentCycleIfNeeded(cycleInfo) {
-                if (!state.cycleId) {
-                    state.cycleId = cycleInfo.cycleId;
-                    return;
-                }
-                if (state.cycleId !== cycleInfo.cycleId) {
-                    if (state.currentDayTotal > 0 || state.contributions.length > 0) {
-                        state.archive.unshift({
-                            cycleId: state.cycleId,
-                            label: currentIslamicDateLabel.textContent || state.cycleId,
-                            total: state.currentDayTotal,
-                            participants: state.contributions.length,
-                            savedAt: new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' })
-                        });
-                        if (state.archive.length > 60) state.archive = state.archive.slice(0, 60);
-                    }
-                    state.cycleId = cycleInfo.cycleId;
-                    state.currentDayTotal = 0;
-                    state.contributions = [];
-                }
-            }
-
-            function saveLocalState() {
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                } catch (_) {}
-            }
-
-            function loadState() {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (raw) {
-                        const parsed = JSON.parse(raw);
-                        if (parsed && typeof parsed === 'object') {
-                            state.sessionCount = Number(parsed.sessionCount) || 0;
-                            state.currentDayTotal = Number(parsed.currentDayTotal) || 0;
-                            state.allTimeTotal = Number(parsed.allTimeTotal) || 0;
-                            state.cycleId = parsed.cycleId || '';
-                            state.manualOffset = Number(parsed.manualOffset) || 0;
-                            state.activeDhikr = parsed.activeDhikr || 'أستغفر الله';
-                            state.soundEnabled = parsed.soundEnabled !== false;
-                            state.contributions = Array.isArray(parsed.contributions) ? parsed.contributions : [];
-                            state.archive = Array.isArray(parsed.archive) ? parsed.archive : [];
-                            if (parsed.config && typeof parsed.config === 'object') {
-                                state.config = Object.assign({}, state.config, parsed.config);
-                            }
-                        }
-                    }
-                } catch (_) {}
-            }
-
-            function updateFridayTheme(isAutoFriday) {
-                const active = isFridayPreviewMode || isAutoFriday;
-                document.body.classList.toggle('friday-theme', active);
-                fridayBannerSection.classList.toggle('hidden', !active);
-                fridayPreviewNotice.classList.toggle('hidden', !isFridayPreviewMode);
-                previewIcon.textContent = isFridayPreviewMode ? '↩️' : '✨';
-                previewBtnText.textContent = isFridayPreviewMode ? 'إنهاء المعاينة' : 'ثيم الجمعة';
-            }
-
-            function updateSoundUI() {
-                soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
-                soundText.textContent = state.soundEnabled ? 'الصوت' : 'صامت';
-            }
-
-            function updateRestrictionsUI() {
-                const showQuick = Boolean(state.config.enableQuickAdd);
-                const showCustom = Boolean(state.config.enableCustomInput);
-                quickAddSection.classList.toggle('hidden', !showQuick);
-                customAmountSection.classList.toggle('hidden', !showCustom);
-
-                if (!showQuick && !showCustom) {
-                    adminRestrictionText.textContent = 'تم إيقاف الإضافة السريعة والعدد المخصص مؤقتاً — الاستغفار متاح بالضغط المباشر 🌿';
-                    adminRestrictionNotice.classList.remove('hidden');
-                } else if (!showQuick) {
-                    adminRestrictionText.textContent = 'تم إيقاف الإضافة السريعة مؤقتاً من قِبل المشرف 🌿';
-                    adminRestrictionNotice.classList.remove('hidden');
-                } else if (!showCustom) {
-                    adminRestrictionText.textContent = 'تم إيقاف إدخال العدد المخصص مؤقتاً من قِبل المشرف 🌿';
-                    adminRestrictionNotice.classList.remove('hidden');
-                } else {
-                    adminRestrictionNotice.classList.add('hidden');
-                }
-            }
-
-            function escapeHtml(str) {
-                return String(str || '').replace(/[&<>"']/g, function (s) {
-                    return ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' })[s];
-                });
-            }
-
-            function renderListsAndStats() {
-                if (!state.contributions.length) {
-                    contributionsList.innerHTML = '<div class="text-center py-8 text-gray-400 text-sm">لا توجد مساهمات مسجلة لليوم بعد</div>';
-                } else {
-                    contributionsList.innerHTML = state.contributions.map(function (item) {
-                        return '<div class="flex items-center justify-between bg-ivory-50 border border-gold-500/20 px-3.5 py-2.5 rounded-2xl text-xs">' +
-                            '<div>' +
-                            '<span class="font-extrabold text-emerald-950">' + escapeHtml(item.name) + '</span>' +
-                            '<span class="block text-[11px] text-gray-400">' + escapeHtml(item.dhikr || 'أستغفر الله') + ' • ' + escapeHtml(item.time) + '</span>' +
-                            '</div>' +
-                            '<span class="bg-emerald-900 text-gold-300 font-black px-3 py-1 rounded-full tabular-nums">+' + Number(item.amount).toLocaleString('en-US') + '</span>' +
-                            '</div>';
-                    }).join('');
-                }
-
-                archiveCountBadge.textContent = String(state.archive.length);
-                const allTotals = [state.currentDayTotal].concat(state.archive.map(function (a) { return Number(a.total || 0); })).filter(function (n) { return n > 0; });
-                const best = allTotals.length ? Math.max.apply(null, allTotals) : 0;
-                const avg = allTotals.length ? Math.round(allTotals.reduce(function (a, b) { return a + b; }, 0) / allTotals.length) : 0;
-                const streak = (state.currentDayTotal > 0 ? 1 : 0) + state.archive.length;
-
-                statBestDay.textContent = best.toLocaleString('en-US');
-                statAverageDay.textContent = avg.toLocaleString('en-US');
-                statStreak.textContent = String(streak);
-
-                if (!state.archive.length) {
-                    archiveList.innerHTML = '<div class="text-center py-8 text-gray-400 text-sm">لا توجد أيام مؤرشفة سابقة بعد</div>';
-                } else {
-                    archiveList.innerHTML = state.archive.map(function (day) {
-                        return '<div class="flex items-center justify-between bg-ivory-50 border border-gold-500/20 px-3.5 py-2.5 rounded-2xl text-xs">' +
-                            '<div>' +
-                            '<span class="font-extrabold text-emerald-950">' + escapeHtml(day.label) + '</span>' +
-                            '<span class="block text-[11px] text-gray-400">المشاركات: ' + Number(day.participants || 0) + ' • ' + escapeHtml(day.savedAt || '') + '</span>' +
-                            '</div>' +
-                            '<span class="bg-amber-100 text-emerald-950 font-black px-3 py-1 rounded-full tabular-nums">' + Number(day.total || 0).toLocaleString('en-US') + '</span>' +
-                            '</div>';
-                    }).join('');
-                }
-            }
-
-            function updateUI() {
-                const cycleInfo = getCycleData(new Date());
-                archiveCurrentCycleIfNeeded(cycleInfo);
-
-                currentDayNameBadge.textContent = 'يوم ' + cycleInfo.dayName;
-                currentIslamicDateLabel.textContent = cycleInfo.hijriText
-                    ? cycleInfo.hijriText + ' • ' + cycleInfo.gregorianText
-                    : cycleInfo.gregorianText;
-
-                const goal = Math.max(100, Number(state.config.dailyGoal) || 10000);
-                const pct = Math.min(100, Math.round((state.currentDayTotal / goal) * 100));
-                dailyGoalDisplay.textContent = goal.toLocaleString('en-US');
-                goalPercentDisplay.textContent = pct + '%';
-                goalProgressBar.style.width = pct + '%';
-
-                dailyTotalDisplay.textContent = Number(state.currentDayTotal).toLocaleString('en-US');
-                allTimeTotalDisplay.textContent = Number(state.allTimeTotal).toLocaleString('en-US');
-                maghribTimeDisplay.textContent = formatMaghrib12h(state.config.maghribHour, state.config.maghribMinute);
-                participantsCountDisplay.textContent = String(state.contributions.length);
-
-                sessionCountDisplay.textContent = Number(state.sessionCount).toLocaleString('en-US');
-                submitBadgeCount.textContent = Number(state.sessionCount).toLocaleString('en-US');
-                activeDhikrFullText.textContent = state.activeDhikr || 'أستغفر الله';
-                btnDhikrShort.textContent = (state.activeDhikr || 'أستغفر الله').length > 22 ? 'سيد الاستغفار' : (state.activeDhikr || 'أستغفر الله');
-
-                updateFridayTheme(cycleInfo.isAutoFriday);
-                updateSoundUI();
-                updateRestrictionsUI();
-                renderListsAndStats();
-                updateCountdown(cycleInfo.nextMaghrib);
-            }
-
-            function updateCountdown(targetDate) {
-                const diffMs = Math.max(0, (targetDate || getCycleData(new Date()).nextMaghrib) - new Date());
-                const totalSec = Math.floor(diffMs / 1000);
-                cdHours.textContent = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-                cdMinutes.textContent = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-                cdSeconds.textContent = String(totalSec % 60).padStart(2, '0');
-            }
-
-            function spawnRipple() {
-                const ring = document.createElement('span');
-                ring.className = 'ripple-ring absolute inset-0 rounded-full border-4 border-gold-400';
-                rippleContainer.appendChild(ring);
-                setTimeout(function () { ring.remove(); }, 680);
-            }
-
-            function incrementSession(amount) {
-                const n = Math.floor(Number(amount) || 0);
-                if (n <= 0) return;
-                state.sessionCount = (Number(state.sessionCount) || 0) + n;
-                const formatted = state.sessionCount.toLocaleString('en-US');
-                sessionCountDisplay.textContent = formatted;
-                submitBadgeCount.textContent = formatted;
-                try { spawnRipple(); } catch (_) {}
-                try { playClickFeedback(); } catch (_) {}
-                try { saveLocalState(); } catch (_) {}
-            }
-
-            function generateShareCard() {
-                const canvas = el('shareCardCanvas');
-                const ctx = canvas.getContext('2d');
-                const w = canvas.width, h = canvas.height;
-
-                const grad = ctx.createLinearGradient(0, 0, w, h);
-                grad.addColorStop(0, '#042F24');
-                grad.addColorStop(1, '#064E3B');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                ctx.strokeStyle = '#E5B943';
-                ctx.lineWidth = 10;
-                ctx.strokeRect(48, 48, w - 96, h - 96);
-
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#F3D06B';
-                ctx.font = 'bold 54px Amiri, serif';
-                ctx.fillText('أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', w / 2, 230);
-
-                ctx.fillStyle = '#FDFCF8';
-                ctx.font = 'bold 38px Tajawal, sans-serif';
-                ctx.fillText('مجموع الاستغفار اليوم حتى الآن', w / 2, 370);
-
-                ctx.fillStyle = '#F3D06B';
-                ctx.font = '900 150px Tajawal, sans-serif';
-                ctx.fillText(Number(state.currentDayTotal).toLocaleString('en-US'), w / 2, 560);
-
-                ctx.fillStyle = '#EFE9D8';
-                ctx.font = 'bold 34px Tajawal, sans-serif';
-                ctx.fillText('الهدف اليومي: ' + Number(state.config.dailyGoal).toLocaleString('en-US') + ' • المجموع العام: ' + Number(state.allTimeTotal).toLocaleString('en-US'), w / 2, 680);
-
-                ctx.fillStyle = '#E5B943';
-                ctx.font = 'bold 30px Tajawal, sans-serif';
-                ctx.fillText(currentIslamicDateLabel.textContent || '', w / 2, 810);
-
-                ctx.fillStyle = 'rgba(253,252,248,0.75)';
-                ctx.font = '28px Tajawal, sans-serif';
-                ctx.fillText('شارك معنا في عدّاد الاستغفار اليومي', w / 2, 920);
-
-                const link = document.createElement('a');
-                link.download = 'istighfar-' + Date.now() + '.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-                showToast('تم تحميل بطاقة الصورة بنجاح');
-            }
-
-            function openAdminModal() {
-                dailyGoalInput.value = String(state.config.dailyGoal || 10000);
-                autoMaghribToggle.checked = Boolean(state.config.autoMaghrib);
-                cityInput.value = state.config.city || 'Irbid';
-                countryInput.value = state.config.country || 'Jordan';
-                maghribHourSelect.value = String(state.config.maghribHour || 17);
-                maghribMinuteSelect.value = String(state.config.maghribMinute || 30);
-                enableQuickAddToggle.checked = Boolean(state.config.enableQuickAdd);
-                enableCustomInputToggle.checked = Boolean(state.config.enableCustomInput);
-                adminPinInput.value = '';
-                adminPinHint.textContent = state.config.adminPin
-                    ? 'أدخل رمز المشرف المعتمد سابقاً لحفظ التعديلات أو التصفير.'
-                    : 'عند الحفظ لأول مرة، سيتم اعتماد هذا الرمز لحماية الإعدادات والتصفير اليدوي.';
-                adminModal.classList.remove('hidden');
-                adminModal.classList.add('flex');
-            }
-
-            function closeAdminModal() {
-                adminModal.classList.add('hidden');
-                adminModal.classList.remove('flex');
-            }
-
-            function verifyAdminPin() {
-                const entered = adminPinInput.value.trim();
-                if (!state.config.adminPin) {
-                    if (!entered) {
-                        showToast('يرجى إدخال رمز مشرف أولاً لاعتماده');
-                        adminPinInput.focus();
-                        return false;
-                    }
-                    state.config.adminPin = entered;
-                    return true;
-                }
-                if (entered !== state.config.adminPin) {
-                    showToast('رمز المشرف غير صحيح');
-                    adminPinInput.focus();
-                    return false;
-                }
-                return true;
-            }
-
-            // ربط الأحداث
-            toggleFridayPreviewBtn.addEventListener('click', function () {
-                isFridayPreviewMode = !isFridayPreviewMode;
-                updateFridayTheme(getCycleData(new Date()).isAutoFriday);
-            });
-
-            toggleSoundBtn.addEventListener('click', function () {
-                state.soundEnabled = !state.soundEnabled;
-                updateSoundUI();
-                saveLocalState();
-                showToast(state.soundEnabled ? 'تم تفعيل صوت السبحة' : 'تم كتم صوت السبحة');
-            });
-
-            document.querySelectorAll('.dhikr-pill').forEach(function (pill) {
-                pill.addEventListener('click', function () {
-                    state.activeDhikr = pill.getAttribute('data-dhikr');
-                    document.querySelectorAll('.dhikr-pill').forEach(function (p) {
-                        p.className = 'dhikr-pill px-3 py-1.5 rounded-full text-xs font-bold bg-ivory-100 text-emerald-950 border border-gold-500/25 hover:bg-emerald-50 transition-all cursor-pointer';
-                    });
-                    pill.className = 'dhikr-pill px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-900 text-gold-300 border border-emerald-900 transition-all cursor-pointer';
-                    updateUI();
-                    saveLocalState();
-                });
-            });
-
-            openAdminModalBtn.addEventListener('click', openAdminModal);
-            closeAdminModalBtn.addEventListener('click', closeAdminModal);
-            adminModal.addEventListener('click', function (e) {
-                if (e.target === adminModal) closeAdminModal();
-            });
-
-            mainTasbihBtn.addEventListener('click', function () {
-                incrementSession(1);
-            });
-
-            resetSessionBtn.addEventListener('click', function () {
-                state.sessionCount = 0;
-                sessionCountDisplay.textContent = '0';
-                submitBadgeCount.textContent = '0';
-                saveLocalState();
-                showToast('تم تصفير عدّادك الشخصي');
-            });
-
-            document.querySelectorAll('.quick-add-btn').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    if (!state.config.enableQuickAdd) return;
-                    incrementSession(btn.getAttribute('data-add'));
-                });
-            });
-
-            applyCustomBtn.addEventListener('click', function () {
-                if (!state.config.enableCustomInput) return;
-                const val = parseInt(customAmountInput.value, 10);
-                if (!val || val < 1) return showToast('أدخل عدداً صحيحاً أكبر من صفر');
-                incrementSession(val);
-                customAmountInput.value = '';
-            });
-
-            submitContributionBtn.addEventListener('click', function () {
-                if (state.sessionCount <= 0) return showToast('أضف استغفارات إلى عدّادك أولاً');
-                const amount = state.sessionCount;
-                const name = participantNameInput.value.trim() || 'فاعل خير';
-                const timeStr = new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
-
-                state.currentDayTotal += amount;
-                state.allTimeTotal += amount;
-                state.contributions.unshift({ name: name, amount: amount, dhikr: state.activeDhikr, time: timeStr });
-                state.sessionCount = 0;
-
+  </div>
+
+  <!-- إشعار خفيف -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'istighfar_pro_state_v1';
+
+      const state = {
+        sessionCount: 0,
+        dailyTotal: 0,
+        participants: 0,
+        dailyGoal: 1000,
+        phrase: 'أستغفر الله',
+        soundEnabled: true,
+        useAutoMaghrib: true,
+        maghribTime: '16:50',
+        cycleId: '',
+        archive: []
+      };
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function showToast(message) {
+        const box = $('toastBox');
+        if (!box) return;
+        box.textContent = message;
+        box.classList.remove('opacity-0');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          box.classList.add('opacity-0');
+        }, 2600);
+      }
+
+      function playFeedback() {
+        if (!state.soundEnabled) return;
+        try {
+          if (navigator.vibrate) navigator.vibrate(15);
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 520;
+          gain.gain.value = 0.04;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.06);
+        } catch (e) {}
+      }
+
+      function getCycleData(now) {
+        const parts = (state.maghribTime || '16:50').split(':');
+        const mh = parseInt(parts[0], 10);
+        const mm = parseInt(parts[1], 10);
+        const maghribHour = isNaN(mh) ? 16 : mh;
+        const maghribMin = isNaN(mm) ? 50 : mm;
+
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), maghribHour, maghribMin, 0);
+        if (now >= target) {
+          target.setDate(target.getDate() + 1);
+        }
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return {
+          cycleId: y + '-' + m + '-' + d,
+          nextMaghrib: target
+        };
+      }
+
+      function archiveCurrentCycleIfNeeded(cycleInfo) {
+        if (!state.cycleId || state.cycleId === cycleInfo.cycleId) return;
+        if (state.dailyTotal > 0) {
+          state.archive.unshift({
+            date: state.cycleId,
+            total: state.dailyTotal,
+            participants: state.participants
+          });
+          state.archive = state.archive.slice(0, 14);
+        }
+        state.dailyTotal = 0;
+        state.participants = 0;
+        state.cycleId = cycleInfo.cycleId;
+      }
+
+      function saveLocalState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.assign(state, parsed);
+          }
+        } catch (e) {}
+        const cycleInfo = getCycleData(new Date());
+        if (!state.cycleId) state.cycleId = cycleInfo.cycleId;
+      }
+
+      function renderArchive() {
+        const container = $('archiveList');
+        if (!container) return;
+        if (!state.archive || state.archive.length === 0) {
+          container.innerHTML = '<div class="text-slate-400">لا توجد سجلات محفوظة بعد.</div>';
+          return;
+        }
+        container.innerHTML = state.archive.map(function (item) {
+          return '<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">' +
+            '<span class="font-bold text-slate-800">' + item.date + '</span>' +
+            '<span class="text-emerald-800 font-extrabold">' + item.total + ' استغفار</span>' +
+            '</div>';
+        }).join('');
+      }
+
+      function updateUI() {
+        $('sessionCountDisplay').textContent = state.sessionCount;
+        $('pendingSubmitCount').textContent = state.sessionCount;
+        $('dailyTotalDisplay').textContent = state.dailyTotal;
+        $('dailyGoalDisplay').textContent = state.dailyGoal;
+        $('participantsCount').textContent = state.participants;
+        $('activePhraseDisplay').textContent = state.phrase;
+        $('ringPhraseLabel').textContent = state.phrase;
+        $('soundToggleBtn').textContent = state.soundEnabled ? 'الصوت: مفعّل' : 'الصوت: مكتوم';
+        $('maghribSourceLabel').textContent = state.useAutoMaghrib ? '(المغرب تلقائي)' : '(المغرب يدوي: ' + state.maghribTime + ')';
+
+        const pct = Math.min(100, Math.round((state.dailyTotal / Math.max(1, state.dailyGoal)) * 100));
+        $('goalProgressBar').style.width = pct + '%';
+
+        document.querySelectorAll('.phrase-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-phrase') === state.phrase;
+          btn.className = active
+            ? 'phrase-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-emerald-900 text-white'
+            : 'phrase-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-800 hover:bg-slate-200';
+        });
+
+        renderArchive();
+      }
+
+      function updateCountdown(targetDate) {
+        const diff = Math.max(0, targetDate.getTime() - Date.now());
+        const totalSec = Math.floor(diff / 1000);
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        $('cdHours').textContent = h;
+        $('cdMinutes').textContent = m;
+        $('cdSeconds').textContent = s;
+      }
+
+      function fetchAutoMaghribTime() {
+        if (!state.useAutoMaghrib || typeof fetch !== 'function') return;
+        const url = 'https://api.aladhan.com/v1/timingsByCity?city=Amman&country=Jordan&method=4';
+        fetch(url)
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            const maghrib = data && data.data && data.data.timings && data.data.timings.Maghrib;
+            if (maghrib) {
+              const clean = String(maghrib).slice(0, 5);
+              if (/^\d{2}:\d{2}$/.test(clean)) {
+                state.maghribTime = clean;
                 saveLocalState();
                 updateUI();
-                dailyTotalDisplay.classList.remove('pulse-update');
-                void dailyTotalDisplay.offsetWidth;
-                dailyTotalDisplay.classList.add('pulse-update');
-                showToast('تمت إضافة ' + amount.toLocaleString('en-US') + ' استغفار إلى مجموع اليوم');
-            });
-
-            function buildInviteMessage() {
-                const url = window.location.href;
-                const total = Number(state.currentDayTotal).toLocaleString('en-US');
-                return 'أستغفر الله العظيم وأتوب إليه 🌿\nمجموع الاستغفار اليوم حتى الآن: ' + total + '\nالهدف اليومي: ' + Number(state.config.dailyGoal).toLocaleString('en-US') + '\nشارك معنا من هنا:\n' + url;
+              }
             }
+          })
+          .catch(function () {});
+      }
 
-            shareWhatsappBtn.addEventListener('click', function () {
-                window.open('https://wa.me/?text=' + encodeURIComponent(buildInviteMessage()), '_blank', 'noopener,noreferrer');
-            });
+      function drawShareCard() {
+        const canvas = $('shareCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0f3d2e';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            copyMessageBtn.addEventListener('click', function () {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(buildInviteMessage())
-                        .then(function () { showToast('تم نسخ رسالة الدعوة'); })
-                        .catch(function () { showToast('تعذر النسخ التلقائي'); });
-                } else {
-                    showToast('تعذر النسخ التلقائي في هذا المتصفح');
-                }
-            });
+        ctx.fillStyle = '#f6f3ec';
+        ctx.fillRect(28, 28, canvas.width - 56, canvas.height - 56);
 
-            downloadCardBtn.addEventListener('click', generateShareCard);
+        ctx.fillStyle = '#0f3d2e';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 34px Tajawal, sans-serif';
+        ctx.fillText('عدّاد الاستغفار اليومي', canvas.width / 2, 115);
 
-            tabCurrentDayBtn.addEventListener('click', function () {
-                tabCurrentDayBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-xs transition-all cursor-pointer';
-                tabArchiveBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:text-emerald-900 transition-all flex items-center justify-center gap-1.5 cursor-pointer';
-                currentDayPanel.classList.remove('hidden');
-                archivePanel.classList.add('hidden');
-            });
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 28px Tajawal, sans-serif';
+        ctx.fillText(state.phrase, canvas.width / 2, 180);
 
-            tabArchiveBtn.addEventListener('click', function () {
-                tabArchiveBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer';
-                tabCurrentDayBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:text-emerald-900 transition-all cursor-pointer';
-                archivePanel.classList.remove('hidden');
-                currentDayPanel.classList.add('hidden');
-            });
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 76px Tajawal, sans-serif';
+        ctx.fillText(String(state.dailyTotal), canvas.width / 2, 285);
 
-            saveScheduleSettingsBtn.addEventListener('click', function () {
-                if (!verifyAdminPin()) return;
-                state.config.dailyGoal = Math.max(100, parseInt(dailyGoalInput.value, 10) || 10000);
-                state.config.autoMaghrib = autoMaghribToggle.checked;
-                state.config.city = cityInput.value.trim() || 'Irbid';
-                state.config.country = countryInput.value.trim() || 'Jordan';
-                state.config.maghribHour = parseInt(maghribHourSelect.value, 10);
-                state.config.maghribMinute = parseInt(maghribMinuteSelect.value, 10);
-                state.config.enableQuickAdd = enableQuickAddToggle.checked;
-                state.config.enableCustomInput = enableCustomInputToggle.checked;
+        ctx.fillStyle = '#4b5563';
+        ctx.font = 'bold 22px Tajawal, sans-serif';
+        ctx.fillText('مجموع اليوم • الهدف: ' + state.dailyGoal, canvas.width / 2, 345);
+      }
 
-                saveLocalState();
-                updateUI();
-                if (state.config.autoMaghrib) {
-                    fetchAutoMaghribTime();
-                } else {
-                    maghribSourceBadge.textContent = '(يدوي)';
-                }
-                closeAdminModal();
-                showToast('تم حفظ الإعدادات بنجاح');
-            });
+      function bindEvents() {
+        $('mainTasbihBtn').addEventListener('click', function () {
+          state.sessionCount += 1;
+          playFeedback();
+          saveLocalState();
+          updateUI();
+        });
 
-            manualResetNowBtn.addEventListener('click', function () {
-                if (!verifyAdminPin()) return;
-                if (state.currentDayTotal > 0 || state.contributions.length > 0) {
-                    state.archive.unshift({
-                        cycleId: state.cycleId || 'manual',
-                        label: currentIslamicDateLabel.textContent || 'يوم سابق',
-                        total: state.currentDayTotal,
-                        participants: state.contributions.length,
-                        savedAt: new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' })
-                    });
-                    if (state.archive.length > 60) state.archive = state.archive.slice(0, 60);
-                }
-                state.manualOffset = (Number(state.manualOffset) || 0) + 1;
-                state.currentDayTotal = 0;
-                state.contributions = [];
-                state.cycleId = '';
-
-                saveLocalState();
-                updateUI();
-                closeAdminModal();
-                showToast('تم تصفير عدّاد اليوم وحفظه في الأرشيف');
-            });
-
-            // التهيئة الفورية
-            populateMinuteSelect();
-            loadState();
+        document.querySelectorAll('.quick-add-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const val = parseInt(btn.getAttribute('data-add'), 10) || 0;
+            state.sessionCount += val;
+            playFeedback();
+            saveLocalState();
             updateUI();
-            fetchAutoMaghribTime();
+          });
+        });
 
-            setInterval(function () {
-                const cycleInfo = getCycleData(new Date());
-                if (state.cycleId && state.cycleId !== cycleInfo.cycleId) {
-                    archiveCurrentCycleIfNeeded(cycleInfo);
-                    saveLocalState();
-                    updateUI();
-                    fetchAutoMaghribTime();
-                } else {
-                    updateCountdown(cycleInfo.nextMaghrib);
-                }
-            }, 1000);
-        })();
-    </script>
+        $('customAddBtn').addEventListener('click', function () {
+          const val = parseInt($('customAddInput').value, 10);
+          if (!val || val < 1) {
+            showToast('أدخل عدداً صحيحاً أكبر من صفر');
+            return;
+          }
+          state.sessionCount += val;
+          playFeedback();
+          saveLocalState();
+          updateUI();
+        });
+
+        document.querySelectorAll('.phrase-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.phrase = btn.getAttribute('data-phrase') || 'أستغفر الله';
+            saveLocalState();
+            updateUI();
+          });
+        });
+
+        $('resetSessionBtn').addEventListener('click', function () {
+          state.sessionCount = 0;
+          saveLocalState();
+          updateUI();
+          showToast('تم تصفير عدّادك الشخصي');
+        });
+
+        $('submitToDailyBtn').addEventListener('click', function () {
+          if (state.sessionCount <= 0) {
+            showToast('استغفر أولاً ثم أضف إلى مجموع اليوم');
+            return;
+          }
+          state.dailyTotal += state.sessionCount;
+          state.participants += 1;
+          state.sessionCount = 0;
+          saveLocalState();
+          updateUI();
+          showToast('تمت إضافة استغفاراتك إلى مجموع اليوم');
+        });
+
+        $('soundToggleBtn').addEventListener('click', function () {
+          state.soundEnabled = !state.soundEnabled;
+          saveLocalState();
+          updateUI();
+        });
+
+        $('openAdminModalBtn').addEventListener('click', function () {
+          $('goalInput').value = state.dailyGoal;
+          $('maghribTimeInput').value = state.maghribTime;
+          $('useAutoMaghribInput').checked = state.useAutoMaghrib;
+          $('adminModal').classList.remove('hidden');
+          $('adminModal').classList.add('flex');
+        });
+
+        $('closeAdminModalBtn').addEventListener('click', function () {
+          $('adminModal').classList.add('hidden');
+          $('adminModal').classList.remove('flex');
+        });
+
+        $('saveAdminBtn').addEventListener('click', function () {
+          const g = parseInt($('goalInput').value, 10);
+          if (g && g > 0) state.dailyGoal = g;
+          const t = $('maghribTimeInput').value;
+          if (t && /^\d{2}:\d{2}$/.test(t)) state.maghribTime = t;
+          state.useAutoMaghrib = $('useAutoMaghribInput').checked;
+          saveLocalState();
+          updateUI();
+          $('adminModal').classList.add('hidden');
+          $('adminModal').classList.remove('flex');
+          showToast('تم حفظ الإعدادات');
+        });
+
+        $('archiveAndResetDailyBtn').addEventListener('click', function () {
+          const cycleInfo = getCycleData(new Date());
+          if (state.dailyTotal > 0) {
+            state.archive.unshift({
+              date: state.cycleId || cycleInfo.cycleId,
+              total: state.dailyTotal,
+              participants: state.participants
+            });
+            state.archive = state.archive.slice(0, 14);
+          }
+          state.dailyTotal = 0;
+          state.participants = 0;
+          state.cycleId = cycleInfo.cycleId;
+          saveLocalState();
+          updateUI();
+          $('adminModal').classList.add('hidden');
+          $('adminModal').classList.remove('flex');
+          showToast('تم تصفير عدّاد اليوم وحفظه في الأرشيف');
+        });
+
+        $('openShareBtn').addEventListener('click', function () {
+          drawShareCard();
+          $('shareModal').classList.remove('hidden');
+          $('shareModal').classList.add('flex');
+        });
+
+        $('closeShareModalBtn').addEventListener('click', function () {
+          $('shareModal').classList.add('hidden');
+          $('shareModal').classList.remove('flex');
+        });
+
+        $('downloadCardBtn').addEventListener('click', function () {
+          drawShareCard();
+          const link = document.createElement('a');
+          link.download = 'istighfar-card.png';
+          link.href = $('shareCanvas').toDataURL('image/png');
+          link.click();
+        });
+      }
+
+      // التهيئة الفورية
+      loadState();
+      bindEvents();
+      updateUI();
+      fetchAutoMaghribTime();
+
+      setInterval(function () {
+        const now = new Date();
+        const cycleInfo = getCycleData(now);
+        if (state.cycleId && state.cycleId !== cycleInfo.cycleId) {
+          archiveCurrentCycleIfNeeded(cycleInfo);
+          saveLocalState();
+          updateUI();
+          fetchAutoMaghribTime();
+        } else {
+          updateCountdown(cycleInfo.nextMaghrib);
+        }
+      }, 1000);
+    })();
+  </script>
 </body>
 </html>
