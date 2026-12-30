@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>عدّاد الاستغفار — أستغفر الله</title>
+  <title>عدّاد الاستغفار المشترك — أستغفر الله</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
@@ -25,11 +25,10 @@
 </head>
 <body class="p-4 md:p-6">
   <div class="max-w-3xl mx-auto space-y-5">
-    <!-- الشريط العلوي -->
     <header class="bg-white/90 backdrop-blur border border-emerald-900/10 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-xl md:text-2xl font-extrabold text-emerald-950">عدّاد الاستغفار اليومي</h1>
-        <p class="text-xs text-slate-600">متابعة يومية حتى المغرب</p>
+        <h1 class="text-xl md:text-2xl font-extrabold text-emerald-950">عدّاد الاستغفار اليومي المشترك</h1>
+        <p id="syncStatusLabel" class="text-xs text-amber-800 font-bold">وضع محلي (أضف بيانات Firebase للمشاركة الحية)</p>
       </div>
       <div class="flex items-center gap-2">
         <button id="soundToggleBtn" type="button" class="px-3 py-2 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">
@@ -44,7 +43,6 @@
       </div>
     </header>
 
-    <!-- المؤقت والهدف اليومي والعدّاد الكلي -->
     <section class="bg-white/95 border border-emerald-900/10 rounded-2xl p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3 text-sm">
@@ -53,7 +51,7 @@
             <span class="font-bold text-slate-700">مشاركات اليوم: <span id="participantsCount">0</span></span>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-extrabold">
-            العدّاد الكلي: <span id="grandTotalDisplay">0</span>
+            العدّاد الكلي المشترك: <span id="grandTotalDisplay">0</span>
           </span>
           <span id="maghribSourceLabel" class="text-xs text-slate-500">(المغرب تلقائي)</span>
         </div>
@@ -77,7 +75,7 @@
 
       <div class="space-y-1.5">
         <div class="flex justify-between text-xs font-bold text-slate-700">
-          <span>مجموع اليوم: <span id="dailyTotalDisplay">0</span></span>
+          <span>مجموع اليوم المشترك: <span id="dailyTotalDisplay">0</span></span>
           <span>الهدف اليومي: <span id="dailyGoalDisplay">1000</span></span>
         </div>
         <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
@@ -86,19 +84,17 @@
       </div>
     </section>
 
-    <!-- العدّاد الشخصي -->
     <section class="bg-white/95 border border-emerald-900/10 rounded-2xl p-6 shadow-sm space-y-5">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">عدّادك الشخصي الحالي</h2>
-          <p class="text-xs text-slate-500">اختر الصيغة واستغفر بالضغط على الزر الدائري</p>
+          <p class="text-xs text-slate-500">اختر الصيغة واستغفر ثم أضف استغفاراتك للمجموع المشترك</p>
         </div>
         <button id="resetSessionBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
           تصفير عدّادي
         </button>
       </div>
 
-      <!-- أزرار الصيغ -->
       <div id="phraseButtons" class="flex flex-wrap gap-2">
         <button type="button" data-phrase="أستغفر الله" class="phrase-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-emerald-900 text-white">أستغفر الله</button>
         <button type="button" data-phrase="أستغفر الله العظيم وأتوب إليه" class="phrase-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">العظيم وأتوب إليه</button>
@@ -110,7 +106,6 @@
         أستغفر الله
       </div>
 
-      <!-- الزر الدائري -->
       <div class="flex justify-center">
         <button id="mainTasbihBtn" type="button" class="tasbih-ring w-52 h-52 rounded-full text-white flex flex-col items-center justify-center gap-1 transition-transform cursor-pointer select-none">
           <span id="ringPhraseLabel" class="text-xs text-emerald-100/90 font-medium">أستغفر الله</span>
@@ -119,7 +114,6 @@
         </button>
       </div>
 
-      <!-- الإضافة السريعة -->
       <div class="grid grid-cols-3 gap-2.5">
         <button type="button" data-add="10" class="quick-add-btn py-2.5 rounded-xl font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">10+</button>
         <button type="button" data-add="50" class="quick-add-btn py-2.5 rounded-xl font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">50+</button>
@@ -129,7 +123,7 @@
       <div class="flex flex-col sm:flex-row gap-2">
         <input id="customAddInput" type="number" min="1" value="10" class="sm:w-32 px-3 py-2.5 rounded-xl border border-slate-300 text-center font-bold" />
         <button id="customAddBtn" type="button" class="px-5 py-2.5 rounded-xl font-bold bg-emerald-600 text-white hover:bg-emerald-700">إضافة</button>
-        <input id="contributorNameInput" type="text" placeholder="اسمك أو بريدك (اختياري)" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        <input id="contributorNameInput" type="text" placeholder="اسمك أو كنيتك (اختياري)" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
       </div>
 
       <button id="submitToDailyBtn" type="button" class="w-full py-3.5 rounded-2xl font-extrabold text-white bg-amber-600 hover:bg-amber-700 shadow">
@@ -137,7 +131,6 @@
       </button>
     </section>
 
-    <!-- الأرشيف -->
     <section class="bg-white/90 border border-emerald-900/10 rounded-2xl p-5 shadow-sm">
       <h3 class="text-base font-extrabold text-slate-900 mb-3">أرشيف الأيام السابقة</h3>
       <div id="archiveList" class="space-y-2 text-sm text-slate-600">
@@ -188,12 +181,26 @@
     </div>
   </div>
 
-  <!-- إشعار خفيف -->
   <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+  <!-- Firebase Compat SDK للمشاركة الفورية بين جميع المستخدمين -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'istighfar_pro_state_v1';
+      const STORAGE_KEY = 'istighfar_shared_local_v1';
+
+      // ضع بيانات مشروع Firebase هنا لتفعيل الجمع المشترك المباشر للجميع
+      const SHARED_CONFIG = {
+        enabled: false,
+        roomPath: 'istighfar_community_v1',
+        firebase: {
+          apiKey: '',
+          databaseURL: '',
+          projectId: ''
+        }
+      };
 
       const state = {
         sessionCount: 0,
@@ -208,6 +215,9 @@
         cycleId: '',
         archive: []
       };
+
+      let dbRef = null;
+      let isFirebaseReady = false;
 
       function $(id) {
         return document.getElementById(id);
@@ -263,43 +273,29 @@
         };
       }
 
-      function syncArchivedTotalFromList() {
-        if (!Array.isArray(state.archive)) state.archive = [];
-        const sumFromArchive = state.archive.reduce(function (acc, item) {
-          return acc + (Number(item && item.total) || 0);
-        }, 0);
-        if (sumFromArchive > (Number(state.archivedTotal) || 0)) {
-          state.archivedTotal = sumFromArchive;
-        }
-      }
-
       function getGrandTotal() {
         return (Number(state.archivedTotal) || 0) + (Number(state.dailyTotal) || 0);
       }
 
-      function archiveCurrentCycleIfNeeded(cycleInfo) {
-        if (!state.cycleId || state.cycleId === cycleInfo.cycleId) return;
-        if (state.dailyTotal > 0) {
-          state.archivedTotal = (Number(state.archivedTotal) || 0) + state.dailyTotal;
-          state.archive.unshift({
-            date: state.cycleId,
-            total: state.dailyTotal,
-            participants: state.participants
-          });
-          state.archive = state.archive.slice(0, 14);
-        }
-        state.dailyTotal = 0;
-        state.participants = 0;
-        state.cycleId = cycleInfo.cycleId;
-      }
-
       function saveLocalState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            sessionCount: state.sessionCount,
+            dailyTotal: state.dailyTotal,
+            archivedTotal: state.archivedTotal,
+            participants: state.participants,
+            dailyGoal: state.dailyGoal,
+            phrase: state.phrase,
+            soundEnabled: state.soundEnabled,
+            useAutoMaghrib: state.useAutoMaghrib,
+            maghribTime: state.maghribTime,
+            cycleId: state.cycleId,
+            archive: state.archive
+          }));
         } catch (e) {}
       }
 
-      function loadState() {
+      function loadLocalState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
@@ -309,7 +305,6 @@
             }
           }
         } catch (e) {}
-        syncArchivedTotalFromList();
         const cycleInfo = getCycleData(new Date());
         if (!state.cycleId) state.cycleId = cycleInfo.cycleId;
       }
@@ -324,23 +319,31 @@
         container.innerHTML = state.archive.map(function (item) {
           return '<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">' +
             '<span class="font-bold text-slate-800">' + item.date + '</span>' +
-            '<span class="text-emerald-800 font-extrabold">' + item.total + ' استغفار</span>' +
+            '<span class="text-emerald-800 font-extrabold">' + (Number(item.total) || 0) + ' استغفار</span>' +
             '</div>';
         }).join('');
       }
 
       function updateUI() {
-        const grandTotal = getGrandTotal();
         $('sessionCountDisplay').textContent = state.sessionCount;
         $('pendingSubmitCount').textContent = state.sessionCount;
         $('dailyTotalDisplay').textContent = state.dailyTotal;
-        $('grandTotalDisplay').textContent = grandTotal;
+        $('grandTotalDisplay').textContent = getGrandTotal();
         $('dailyGoalDisplay').textContent = state.dailyGoal;
         $('participantsCount').textContent = state.participants;
         $('activePhraseDisplay').textContent = state.phrase;
         $('ringPhraseLabel').textContent = state.phrase;
         $('soundToggleBtn').textContent = state.soundEnabled ? 'الصوت: مفعّل' : 'الصوت: مكتوم';
         $('maghribSourceLabel').textContent = state.useAutoMaghrib ? '(المغرب تلقائي)' : '(المغرب يدوي: ' + state.maghribTime + ')';
+
+        const statusEl = $('syncStatusLabel');
+        if (isFirebaseReady) {
+          statusEl.textContent = 'متصل بالعدّاد المشترك المباشر (Firebase)';
+          statusEl.className = 'text-xs text-emerald-700 font-bold';
+        } else {
+          statusEl.textContent = 'وضع محلي (أضف بيانات Firebase للمشاركة الحية)';
+          statusEl.className = 'text-xs text-amber-800 font-bold';
+        }
 
         const pct = Math.min(100, Math.round((state.dailyTotal / Math.max(1, state.dailyGoal)) * 100));
         $('goalProgressBar').style.width = pct + '%';
@@ -353,6 +356,57 @@
         });
 
         renderArchive();
+      }
+
+      function initFirebaseSync() {
+        const fb = SHARED_CONFIG.firebase;
+        if (!SHARED_CONFIG.enabled || !fb.apiKey || !fb.databaseURL || !window.firebase) {
+          return;
+        }
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(fb);
+          }
+          dbRef = firebase.database().ref(SHARED_CONFIG.roomPath || 'istighfar_community_v1');
+          isFirebaseReady = true;
+
+          dbRef.on('value', function (snap) {
+            const data = snap.val();
+            if (!data || typeof data !== 'object') return;
+            state.dailyTotal = Number(data.dailyTotal) || 0;
+            state.archivedTotal = Number(data.archivedTotal) || 0;
+            state.participants = Number(data.participants) || 0;
+            if (Number(data.dailyGoal) > 0) state.dailyGoal = Number(data.dailyGoal);
+            if (data.cycleId) state.cycleId = String(data.cycleId);
+            if (Array.isArray(data.archive)) {
+              state.archive = data.archive.slice(0, 14);
+            }
+            saveLocalState();
+            updateUI();
+          });
+        } catch (e) {
+          isFirebaseReady = false;
+        }
+      }
+
+      function commitSharedSubmission(amount, contributor) {
+        if (isFirebaseReady && dbRef) {
+          dbRef.child('dailyTotal').set(firebase.database.ServerValue.increment(amount));
+          dbRef.child('participants').set(firebase.database.ServerValue.increment(1));
+          if (contributor) {
+            dbRef.child('logs').push({
+              name: contributor,
+              amount: amount,
+              phrase: state.phrase,
+              at: Date.now()
+            });
+          }
+          return;
+        }
+        state.dailyTotal += amount;
+        state.participants += 1;
+        saveLocalState();
+        updateUI();
       }
 
       function updateCountdown(targetDate) {
@@ -398,7 +452,7 @@
         ctx.fillStyle = '#0f3d2e';
         ctx.textAlign = 'center';
         ctx.font = 'bold 34px Tajawal, sans-serif';
-        ctx.fillText('عدّاد الاستغفار اليومي', canvas.width / 2, 110);
+        ctx.fillText('عدّاد الاستغفار اليومي المشترك', canvas.width / 2, 110);
 
         ctx.fillStyle = '#b45309';
         ctx.font = 'bold 28px Tajawal, sans-serif';
@@ -463,12 +517,13 @@
             showToast('استغفر أولاً ثم أضف إلى مجموع اليوم');
             return;
           }
-          state.dailyTotal += state.sessionCount;
-          state.participants += 1;
+          const amount = state.sessionCount;
+          const contributor = ($('contributorNameInput').value || '').trim();
           state.sessionCount = 0;
           saveLocalState();
           updateUI();
-          showToast('تمت إضافة استغفاراتك إلى مجموع اليوم');
+          commitSharedSubmission(amount, contributor);
+          showToast(isFirebaseReady ? 'تمت الإضافة إلى العدّاد المشترك المباشر' : 'تمت الإضافة محلياً');
         });
 
         $('soundToggleBtn').addEventListener('click', function () {
@@ -497,6 +552,9 @@
           if (t && /^\d{2}:\d{2}$/.test(t)) state.maghribTime = t;
           state.useAutoMaghrib = $('useAutoMaghribInput').checked;
           saveLocalState();
+          if (isFirebaseReady && dbRef) {
+            dbRef.child('dailyGoal').set(state.dailyGoal);
+          }
           updateUI();
           $('adminModal').classList.add('hidden');
           $('adminModal').classList.remove('flex');
@@ -505,23 +563,37 @@
 
         $('archiveAndResetDailyBtn').addEventListener('click', function () {
           const cycleInfo = getCycleData(new Date());
+          const nextArchive = state.archive.slice(0);
+          let nextArchivedTotal = Number(state.archivedTotal) || 0;
           if (state.dailyTotal > 0) {
-            state.archivedTotal = (Number(state.archivedTotal) || 0) + state.dailyTotal;
-            state.archive.unshift({
+            nextArchivedTotal += state.dailyTotal;
+            nextArchive.unshift({
               date: state.cycleId || cycleInfo.cycleId,
               total: state.dailyTotal,
               participants: state.participants
             });
-            state.archive = state.archive.slice(0, 14);
           }
-          state.dailyTotal = 0;
-          state.participants = 0;
-          state.cycleId = cycleInfo.cycleId;
-          saveLocalState();
-          updateUI();
+          const trimmedArchive = nextArchive.slice(0, 14);
+          if (isFirebaseReady && dbRef) {
+            dbRef.update({
+              dailyTotal: 0,
+              participants: 0,
+              archivedTotal: nextArchivedTotal,
+              cycleId: cycleInfo.cycleId,
+              archive: trimmedArchive
+            });
+          } else {
+            state.archivedTotal = nextArchivedTotal;
+            state.archive = trimmedArchive;
+            state.dailyTotal = 0;
+            state.participants = 0;
+            state.cycleId = cycleInfo.cycleId;
+            saveLocalState();
+            updateUI();
+          }
           $('adminModal').classList.add('hidden');
           $('adminModal').classList.remove('flex');
-          showToast('تم تصفير عدّاد اليوم وحفظه في الأرشيف');
+          showToast('تمت الأرشفة وتصفير اليوم');
         });
 
         $('openShareBtn').addEventListener('click', function () {
@@ -538,29 +610,22 @@
         $('downloadCardBtn').addEventListener('click', function () {
           drawShareCard();
           const link = document.createElement('a');
-          link.download = 'istighfar-card.png';
+          link.download = 'istighfar-shared-card.png';
           link.href = $('shareCanvas').toDataURL('image/png');
           link.click();
         });
       }
 
-      // التهيئة الفورية
-      loadState();
+      loadLocalState();
       bindEvents();
       updateUI();
+      initFirebaseSync();
       fetchAutoMaghribTime();
 
       setInterval(function () {
         const now = new Date();
         const cycleInfo = getCycleData(now);
-        if (state.cycleId && state.cycleId !== cycleInfo.cycleId) {
-          archiveCurrentCycleIfNeeded(cycleInfo);
-          saveLocalState();
-          updateUI();
-          fetchAutoMaghribTime();
-        } else {
-          updateCountdown(cycleInfo.nextMaghrib);
-        }
+        updateCountdown(cycleInfo.nextMaghrib);
       }, 1000);
     })();
   </script>
