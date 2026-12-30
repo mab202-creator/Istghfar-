@@ -25,6 +25,7 @@
 </head>
 <body class="p-4 md:p-6">
   <div class="max-w-3xl mx-auto space-y-5">
+    <!-- الشريط العلوي -->
     <header class="bg-white/90 backdrop-blur border border-emerald-900/10 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl md:text-2xl font-extrabold text-emerald-950">عدّاد الاستغفار اليومي المشترك</h1>
@@ -43,17 +44,32 @@
       </div>
     </header>
 
+    <!-- بطاقات العدّادات الثلاثة بوضوح -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 text-center shadow-sm">
+        <div class="text-xs font-bold text-slate-500 mb-1">1. عدّادك الشخصي</div>
+        <div id="personalCardCount" class="text-3xl font-extrabold text-slate-900">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">بانتظار الإضافة لليوم</div>
+      </div>
+
+      <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 text-center shadow-sm">
+        <div class="text-xs font-bold text-emerald-800 mb-1">2. المجموع اليومي</div>
+        <div id="dailyTotalDisplay" class="text-3xl font-extrabold text-emerald-950">0</div>
+        <div class="text-[11px] text-emerald-700 mt-0.5">مشاركات اليوم: <span id="participantsCount">0</span></div>
+      </div>
+
+      <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-center shadow-sm">
+        <div class="text-xs font-bold text-amber-800 mb-1">3. المجموع الكلي التراكمي</div>
+        <div id="grandTotalDisplay" class="text-3xl font-extrabold text-amber-950">0</div>
+        <div class="text-[11px] text-amber-700 mt-0.5">شامل الأرشيف واليوم</div>
+      </div>
+    </section>
+
+    <!-- المؤقت والهدف اليومي -->
     <section class="bg-white/95 border border-emerald-900/10 rounded-2xl p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3 text-sm">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <span class="font-bold text-slate-700">مشاركات اليوم: <span id="participantsCount">0</span></span>
-          </span>
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-extrabold">
-            العدّاد الكلي المشترك: <span id="grandTotalDisplay">0</span>
-          </span>
-          <span id="maghribSourceLabel" class="text-xs text-slate-500">(المغرب تلقائي)</span>
+        <div class="text-sm font-bold text-slate-700">
+          الوقت المتبقي حتى المغرب <span id="maghribSourceLabel" class="text-xs text-slate-500 font-normal">(المغرب تلقائي)</span>
         </div>
         <div class="flex items-center gap-2 font-bold text-emerald-900" dir="ltr">
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-center">
@@ -75,7 +91,7 @@
 
       <div class="space-y-1.5">
         <div class="flex justify-between text-xs font-bold text-slate-700">
-          <span>مجموع اليوم المشترك: <span id="dailyTotalDisplay">0</span></span>
+          <span>تقدّم الهدف اليومي</span>
           <span>الهدف اليومي: <span id="dailyGoalDisplay">1000</span></span>
         </div>
         <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
@@ -84,11 +100,12 @@
       </div>
     </section>
 
+    <!-- العدّاد الشخصي التفاعلي -->
     <section class="bg-white/95 border border-emerald-900/10 rounded-2xl p-6 shadow-sm space-y-5">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">عدّادك الشخصي الحالي</h2>
-          <p class="text-xs text-slate-500">اختر الصيغة واستغفر ثم أضف استغفاراتك للمجموع المشترك</p>
+          <p class="text-xs text-slate-500">اختر الصيغة واستغفر ثم أضف استغفاراتك للمجموع اليومي والكلي</p>
         </div>
         <button id="resetSessionBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
           تصفير عدّادي
@@ -127,10 +144,11 @@
       </div>
 
       <button id="submitToDailyBtn" type="button" class="w-full py-3.5 rounded-2xl font-extrabold text-white bg-amber-600 hover:bg-amber-700 shadow">
-        إضافة استغفاراتي إلى مجموع اليوم (<span id="pendingSubmitCount">0</span>+)
+        إضافة استغفاراتي إلى المجموع اليومي والكلي (<span id="pendingSubmitCount">0</span>+)
       </button>
     </section>
 
+    <!-- الأرشيف -->
     <section class="bg-white/90 border border-emerald-900/10 rounded-2xl p-5 shadow-sm">
       <h3 class="text-base font-extrabold text-slate-900 mb-3">أرشيف الأيام السابقة</h3>
       <div id="archiveList" class="space-y-2 text-sm text-slate-600">
@@ -324,6 +342,7 @@
 
       function updateUI() {
         $('sessionCountDisplay').textContent = state.sessionCount;
+        $('personalCardCount').textContent = state.sessionCount;
         $('pendingSubmitCount').textContent = state.sessionCount;
         $('dailyTotalDisplay').textContent = state.dailyTotal;
         $('grandTotalDisplay').textContent = getGrandTotal();
@@ -452,19 +471,21 @@
         ctx.fillStyle = '#0f3d2e';
         ctx.textAlign = 'center';
         ctx.font = 'bold 34px Tajawal, sans-serif';
-        ctx.fillText('عدّاد الاستغفار اليومي المشترك', canvas.width / 2, 110);
+        ctx.fillText('عدّاد الاستغفار اليومي المشترك', canvas.width / 2, 105);
 
         ctx.fillStyle = '#b45309';
-        ctx.font = 'bold 28px Tajawal, sans-serif';
-        ctx.fillText(state.phrase, canvas.width / 2, 170);
+        ctx.font = 'bold 26px Tajawal, sans-serif';
+        ctx.fillText(state.phrase, canvas.width / 2, 160);
 
         ctx.fillStyle = '#111827';
-        ctx.font = 'bold 72px Tajawal, sans-serif';
-        ctx.fillText(String(state.dailyTotal), canvas.width / 2, 270);
+        ctx.font = 'bold 24px Tajawal, sans-serif';
+        ctx.fillText('المجموع اليومي المشترك', canvas.width / 2, 225);
+        ctx.font = 'bold 64px Tajawal, sans-serif';
+        ctx.fillText(String(state.dailyTotal), canvas.width / 2, 290);
 
         ctx.fillStyle = '#0f3d2e';
         ctx.font = 'bold 24px Tajawal, sans-serif';
-        ctx.fillText('العدّاد الكلي: ' + getGrandTotal() + '  •  الهدف: ' + state.dailyGoal, canvas.width / 2, 345);
+        ctx.fillText('المجموع الكلي التراكمي: ' + getGrandTotal() + '  •  الهدف: ' + state.dailyGoal, canvas.width / 2, 355);
       }
 
       function bindEvents() {
@@ -523,7 +544,7 @@
           saveLocalState();
           updateUI();
           commitSharedSubmission(amount, contributor);
-          showToast(isFirebaseReady ? 'تمت الإضافة إلى العدّاد المشترك المباشر' : 'تمت الإضافة محلياً');
+          showToast(isFirebaseReady ? 'تمت الإضافة إلى المجموع اليومي والكلي' : 'تمت الإضافة محلياً');
         });
 
         $('soundToggleBtn').addEventListener('click', function () {
@@ -593,7 +614,7 @@
           }
           $('adminModal').classList.add('hidden');
           $('adminModal').classList.remove('flex');
-          showToast('تمت الأرشفة وتصفير اليوم');
+          showToast('تمت أرشفة اليوم وبقي المجموع الكلي التراكمي محفوظاً');
         });
 
         $('openShareBtn').addEventListener('click', function () {
