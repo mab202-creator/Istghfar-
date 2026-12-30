@@ -49,7 +49,7 @@
       <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 text-center shadow-sm">
         <div class="text-xs font-bold text-slate-500 mb-1">1. عدّادك الشخصي</div>
         <div id="personalCardCount" class="text-3xl font-extrabold text-slate-900">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">بانتظار الإضافة لليوم</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">إنجازك اليوم: <span id="personalTodayDisplay">0</span></div>
       </div>
 
       <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 text-center shadow-sm">
@@ -65,7 +65,7 @@
       </div>
     </section>
 
-    <!-- المؤقت والهدف اليومي -->
+    <!-- المؤقت والهدف اليومي الشخصي -->
     <section class="bg-white/95 border border-emerald-900/10 rounded-2xl p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="text-sm font-bold text-slate-700">
@@ -91,8 +91,8 @@
 
       <div class="space-y-1.5">
         <div class="flex justify-between text-xs font-bold text-slate-700">
-          <span>تقدّم الهدف اليومي</span>
-          <span>الهدف اليومي: <span id="dailyGoalDisplay">1000</span></span>
+          <span>تقدّم هدفك اليومي الشخصي: <span id="personalProgressText">0</span></span>
+          <span>هدفك اليومي: <span id="dailyGoalDisplay">1000</span></span>
         </div>
         <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
           <div id="goalProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%;"></div>
@@ -160,16 +160,17 @@
     </section>
   </div>
 
-  <!-- نافذة الإعدادات -->
+  <!-- نافذة الإعدادات والتحكم -->
   <div id="adminModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">إعدادات العدّاد</h3>
+        <h3 class="text-lg font-extrabold text-slate-900">إعداداتك الشخصية وتحكم المشرف</h3>
         <button id="closeAdminModalBtn" type="button" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
       </div>
+
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block font-bold mb-1">الهدف اليومي</label>
+          <label class="block font-bold mb-1">هدفك اليومي الشخصي</label>
           <input id="goalInput" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
         <div>
@@ -180,12 +181,14 @@
           <input id="useAutoMaghribInput" type="checkbox" class="rounded" />
           <label for="useAutoMaghribInput" class="font-bold">تحديث وقت المغرب تلقائياً (عمّان / الأردن)</label>
         </div>
+
+        <!-- قفل المشرف -->
         <div class="pt-2 border-t border-slate-200 space-y-2">
           <label for="adminPinInput" class="block text-xs font-bold text-rose-800">
-            رمز المشرف لإظهار خيار الأرشفة والتصفير
+            دخول المشرف للتحكم بالعدّاد المشترك والأرشفة
           </label>
           <div class="flex gap-2">
-            <input id="adminPinInput" type="password" inputmode="numeric" placeholder="أدخل رمز المرور"
+            <input id="adminPinInput" type="password" inputmode="numeric" placeholder="أدخل رمز المشرف"
                    class="flex-1 px-3 py-2 rounded-xl border border-rose-200 text-sm" />
             <button id="unlockResetBtn" type="button"
                     class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900">
@@ -193,14 +196,29 @@
             </button>
           </div>
         </div>
+
+        <!-- لوحة تحكم المشرف (مخفية حتى فتح القفل) -->
+        <div id="adminControlsPanel" class="hidden pt-2 border-t border-amber-200 bg-amber-50/60 rounded-xl p-3 space-y-3">
+          <div class="text-xs font-extrabold text-amber-900">تحكم المشرف المباشر</div>
+          <div>
+            <label for="sharedGoalInput" class="block text-xs font-bold text-slate-700 mb-1">الهدف اليومي المشترك (Firebase)</label>
+            <div class="flex gap-2">
+              <input id="sharedGoalInput" type="number" min="1" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+              <button id="saveSharedGoalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800">
+                تحديث الهدف المشترك
+              </button>
+            </div>
+          </div>
+          <button id="archiveAndResetDailyBtn" type="button"
+                  class="w-full py-2.5 px-3 rounded-xl font-bold bg-rose-700 text-white hover:bg-rose-800">
+            أرشفة وتصفير اليوم للمشتركين
+          </button>
+        </div>
       </div>
+
       <div class="flex flex-wrap gap-2 pt-2">
         <button id="saveAdminBtn" type="button" class="flex-1 py-2.5 rounded-xl font-bold bg-emerald-700 text-white hover:bg-emerald-800">
-          حفظ الإعدادات
-        </button>
-        <button id="archiveAndResetDailyBtn" type="button"
-                class="hidden py-2.5 px-3 rounded-xl font-bold bg-amber-100 text-amber-900 hover:bg-amber-200">
-          أرشفة وتصفير اليوم
+          حفظ إعداداتي
         </button>
       </div>
     </div>
@@ -242,10 +260,12 @@
 
       const state = {
         sessionCount: 0,
+        personalTodayTotal: 0,
         dailyTotal: 0,
         archivedTotal: 0,
         participants: 0,
-        dailyGoal: 1000,
+        personalGoal: 1000,
+        sharedGoal: 1000,
         phrase: 'أستغفر الله',
         soundEnabled: true,
         useAutoMaghrib: true,
@@ -256,7 +276,7 @@
 
       let dbRef = null;
       let isFirebaseReady = false;
-      let isResetUnlocked = false;
+      let isAdminUnlocked = false;
 
       function $(id) {
         return document.getElementById(id);
@@ -316,14 +336,20 @@
         return (Number(state.archivedTotal) || 0) + (Number(state.dailyTotal) || 0);
       }
 
+      function getPersonalProgressTotal() {
+        return (Number(state.personalTodayTotal) || 0) + (Number(state.sessionCount) || 0);
+      }
+
       function saveLocalState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             sessionCount: state.sessionCount,
+            personalTodayTotal: state.personalTodayTotal,
             dailyTotal: state.dailyTotal,
             archivedTotal: state.archivedTotal,
             participants: state.participants,
-            dailyGoal: state.dailyGoal,
+            personalGoal: state.personalGoal,
+            sharedGoal: state.sharedGoal,
             phrase: state.phrase,
             soundEnabled: state.soundEnabled,
             useAutoMaghrib: state.useAutoMaghrib,
@@ -345,7 +371,13 @@
           }
         } catch (e) {}
         const cycleInfo = getCycleData(new Date());
-        if (!state.cycleId) state.cycleId = cycleInfo.cycleId;
+        if (!state.cycleId) {
+          state.cycleId = cycleInfo.cycleId;
+        } else if (state.cycleId !== cycleInfo.cycleId) {
+          state.personalTodayTotal = 0;
+          state.cycleId = cycleInfo.cycleId;
+          saveLocalState();
+        }
       }
 
       function renderArchive() {
@@ -363,37 +395,41 @@
         }).join('');
       }
 
-      function syncResetLockUI() {
-        const btn = $('archiveAndResetDailyBtn');
+      function syncAdminLockUI() {
+        const panel = $('adminControlsPanel');
         const unlockBtn = $('unlockResetBtn');
-        if (!btn || !unlockBtn) return;
+        if (!panel || !unlockBtn) return;
 
-        if (isResetUnlocked) {
-          btn.classList.remove('hidden');
+        if (isAdminUnlocked) {
+          panel.classList.remove('hidden');
+          $('sharedGoalInput').value = state.sharedGoal || state.personalGoal || 1000;
           unlockBtn.textContent = 'مفتوح';
           unlockBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white';
         } else {
-          btn.classList.add('hidden');
+          panel.classList.add('hidden');
           unlockBtn.textContent = 'فتح القفل';
           unlockBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900';
         }
       }
 
       function closeAdminModal() {
-        isResetUnlocked = false;
+        isAdminUnlocked = false;
         $('adminPinInput').value = '';
-        syncResetLockUI();
+        syncAdminLockUI();
         $('adminModal').classList.add('hidden');
         $('adminModal').classList.remove('flex');
       }
 
       function updateUI() {
+        const personalTotal = getPersonalProgressTotal();
         $('sessionCountDisplay').textContent = state.sessionCount;
         $('personalCardCount').textContent = state.sessionCount;
+        $('personalTodayDisplay').textContent = state.personalTodayTotal;
+        $('personalProgressText').textContent = personalTotal;
         $('pendingSubmitCount').textContent = state.sessionCount;
         $('dailyTotalDisplay').textContent = state.dailyTotal;
         $('grandTotalDisplay').textContent = getGrandTotal();
-        $('dailyGoalDisplay').textContent = state.dailyGoal;
+        $('dailyGoalDisplay').textContent = state.personalGoal;
         $('participantsCount').textContent = state.participants;
         $('activePhraseDisplay').textContent = state.phrase;
         $('ringPhraseLabel').textContent = state.phrase;
@@ -410,7 +446,7 @@
           statusEl.className = 'text-xs text-amber-800 font-bold';
         }
 
-        const pct = Math.min(100, Math.round((state.dailyTotal / Math.max(1, state.dailyGoal)) * 100));
+        const pct = Math.min(100, Math.round((personalTotal / Math.max(1, state.personalGoal)) * 100));
         $('goalProgressBar').style.width = pct + '%';
 
         document.querySelectorAll('.phrase-btn').forEach(function (btn) {
@@ -442,8 +478,7 @@
             state.dailyTotal = Number(data.dailyTotal) || 0;
             state.archivedTotal = Number(data.archivedTotal) || 0;
             state.participants = Number(data.participants) || 0;
-            if (Number(data.dailyGoal) > 0) state.dailyGoal = Number(data.dailyGoal);
-            if (data.cycleId) state.cycleId = String(data.cycleId);
+            if (Number(data.dailyGoal) > 0) state.sharedGoal = Number(data.dailyGoal);
             if (Array.isArray(data.archive)) {
               state.archive = data.archive.slice(0, 14);
             }
@@ -533,7 +568,7 @@
 
         ctx.fillStyle = '#0f3d2e';
         ctx.font = 'bold 24px Tajawal, sans-serif';
-        ctx.fillText('المجموع الكلي التراكمي: ' + getGrandTotal() + '  •  الهدف: ' + state.dailyGoal, canvas.width / 2, 355);
+        ctx.fillText('إنجازك اليوم: ' + getPersonalProgressTotal() + ' / ' + state.personalGoal + '  •  الكلي: ' + getGrandTotal(), canvas.width / 2, 355);
       }
 
       function bindEvents() {
@@ -589,10 +624,11 @@
           const amount = state.sessionCount;
           const contributor = ($('contributorNameInput').value || '').trim();
           state.sessionCount = 0;
+          state.personalTodayTotal = (Number(state.personalTodayTotal) || 0) + amount;
           saveLocalState();
           updateUI();
           commitSharedSubmission(amount, contributor);
-          showToast(isFirebaseReady ? 'تمت الإضافة إلى المجموع اليومي والكلي' : 'تمت الإضافة محلياً');
+          showToast(isFirebaseReady ? 'تمت الإضافة إلى المجموع اليومي والكلي وحُسب ضمن هدفك' : 'تمت الإضافة محلياً');
         });
 
         $('soundToggleBtn').addEventListener('click', function () {
@@ -602,10 +638,10 @@
         });
 
         $('openAdminModalBtn').addEventListener('click', function () {
-          isResetUnlocked = false;
+          isAdminUnlocked = false;
           $('adminPinInput').value = '';
-          syncResetLockUI();
-          $('goalInput').value = state.dailyGoal;
+          syncAdminLockUI();
+          $('goalInput').value = state.personalGoal;
           $('maghribTimeInput').value = state.maghribTime;
           $('useAutoMaghribInput').checked = state.useAutoMaghrib;
           $('adminModal').classList.remove('hidden');
@@ -617,34 +653,49 @@
         $('unlockResetBtn').addEventListener('click', function () {
           const enteredPin = ($('adminPinInput').value || '').trim();
           if (enteredPin !== ADMIN_RESET_PIN) {
-            isResetUnlocked = false;
-            syncResetLockUI();
+            isAdminUnlocked = false;
+            syncAdminLockUI();
             showToast('رمز المشرف غير صحيح');
             $('adminPinInput').focus();
             return;
           }
-          isResetUnlocked = true;
-          syncResetLockUI();
-          showToast('تم فتح خيار الأرشفة والتصفير');
+          isAdminUnlocked = true;
+          syncAdminLockUI();
+          showToast('تم فتح لوحة تحكم المشرف');
+        });
+
+        $('saveSharedGoalBtn').addEventListener('click', function () {
+          if (!isAdminUnlocked) {
+            showToast('صلاحية المشرف مطلوبة');
+            return;
+          }
+          const g = parseInt($('sharedGoalInput').value, 10);
+          if (!g || g < 1) {
+            showToast('أدخل هدفاً مشتركاً صحيحاً');
+            return;
+          }
+          state.sharedGoal = g;
+          saveLocalState();
+          if (isFirebaseReady && dbRef) {
+            dbRef.child('dailyGoal').set(g);
+          }
+          showToast('تم تحديث الهدف المشترك في Firebase');
         });
 
         $('saveAdminBtn').addEventListener('click', function () {
           const g = parseInt($('goalInput').value, 10);
-          if (g && g > 0) state.dailyGoal = g;
+          if (g && g > 0) state.personalGoal = g;
           const t = $('maghribTimeInput').value;
           if (t && /^\d{2}:\d{2}$/.test(t)) state.maghribTime = t;
           state.useAutoMaghrib = $('useAutoMaghribInput').checked;
           saveLocalState();
-          if (isFirebaseReady && dbRef) {
-            dbRef.child('dailyGoal').set(state.dailyGoal);
-          }
           updateUI();
           closeAdminModal();
-          showToast('تم حفظ الإعدادات');
+          showToast('تم حفظ هدفك وإعداداتك الشخصية');
         });
 
         $('archiveAndResetDailyBtn').addEventListener('click', function () {
-          if (!isResetUnlocked) {
+          if (!isAdminUnlocked) {
             showToast('أدخل رمز المشرف أولاً');
             return;
           }
@@ -703,7 +754,7 @@
 
       loadLocalState();
       bindEvents();
-      syncResetLockUI();
+      syncAdminLockUI();
       updateUI();
       initFirebaseSync();
       fetchAutoMaghribTime();
