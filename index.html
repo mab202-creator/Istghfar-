@@ -44,7 +44,7 @@
       </div>
     </header>
 
-    <!-- بطاقات العدّادات الثلاثة بوضوح -->
+    <!-- بطاقات العدّادات الثلاثة -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 text-center shadow-sm">
         <div class="text-xs font-bold text-slate-500 mb-1">1. عدّادك الشخصي</div>
@@ -119,8 +119,11 @@
         <button type="button" data-phrase="سيّد الاستغفار" class="phrase-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">سيّد الاستغفار</button>
       </div>
 
-      <div class="text-center py-2 px-4 rounded-xl bg-amber-50/70 border border-amber-200/70 text-lg font-extrabold text-emerald-950" id="activePhraseDisplay">
-        أستغفر الله
+      <div class="text-center py-2.5 px-4 rounded-xl bg-amber-50/70 border border-amber-200/70 space-y-1">
+        <div class="text-lg font-extrabold text-emerald-950" id="activePhraseDisplay">أستغفر الله</div>
+        <p id="sayyidNoteDisplay" class="hidden text-xs text-slate-700 leading-relaxed">
+          «اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت.»
+        </p>
       </div>
 
       <div class="flex justify-center">
@@ -177,10 +180,28 @@
           <input id="useAutoMaghribInput" type="checkbox" class="rounded" />
           <label for="useAutoMaghribInput" class="font-bold">تحديث وقت المغرب تلقائياً (عمّان / الأردن)</label>
         </div>
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <label for="adminPinInput" class="block text-xs font-bold text-rose-800">
+            رمز المشرف لإظهار خيار الأرشفة والتصفير
+          </label>
+          <div class="flex gap-2">
+            <input id="adminPinInput" type="password" inputmode="numeric" placeholder="أدخل رمز المرور"
+                   class="flex-1 px-3 py-2 rounded-xl border border-rose-200 text-sm" />
+            <button id="unlockResetBtn" type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900">
+              فتح القفل
+            </button>
+          </div>
+        </div>
       </div>
       <div class="flex flex-wrap gap-2 pt-2">
-        <button id="saveAdminBtn" type="button" class="flex-1 py-2.5 rounded-xl font-bold bg-emerald-700 text-white hover:bg-emerald-800">حفظ الإعدادات</button>
-        <button id="archiveAndResetDailyBtn" type="button" class="py-2.5 px-3 rounded-xl font-bold bg-amber-100 text-amber-900 hover:bg-amber-200">أرشفة وتصفير اليوم</button>
+        <button id="saveAdminBtn" type="button" class="flex-1 py-2.5 rounded-xl font-bold bg-emerald-700 text-white hover:bg-emerald-800">
+          حفظ الإعدادات
+        </button>
+        <button id="archiveAndResetDailyBtn" type="button"
+                class="hidden py-2.5 px-3 rounded-xl font-bold bg-amber-100 text-amber-900 hover:bg-amber-200">
+          أرشفة وتصفير اليوم
+        </button>
       </div>
     </div>
   </div>
@@ -207,6 +228,7 @@
   <script>
     (function () {
       const STORAGE_KEY = 'istighfar_shared_local_v1';
+      const ADMIN_RESET_PIN = '2026';
 
       const SHARED_CONFIG = {
         enabled: true,
@@ -234,6 +256,7 @@
 
       let dbRef = null;
       let isFirebaseReady = false;
+      let isResetUnlocked = false;
 
       function $(id) {
         return document.getElementById(id);
@@ -340,6 +363,30 @@
         }).join('');
       }
 
+      function syncResetLockUI() {
+        const btn = $('archiveAndResetDailyBtn');
+        const unlockBtn = $('unlockResetBtn');
+        if (!btn || !unlockBtn) return;
+
+        if (isResetUnlocked) {
+          btn.classList.remove('hidden');
+          unlockBtn.textContent = 'مفتوح';
+          unlockBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white';
+        } else {
+          btn.classList.add('hidden');
+          unlockBtn.textContent = 'فتح القفل';
+          unlockBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900';
+        }
+      }
+
+      function closeAdminModal() {
+        isResetUnlocked = false;
+        $('adminPinInput').value = '';
+        syncResetLockUI();
+        $('adminModal').classList.add('hidden');
+        $('adminModal').classList.remove('flex');
+      }
+
       function updateUI() {
         $('sessionCountDisplay').textContent = state.sessionCount;
         $('personalCardCount').textContent = state.sessionCount;
@@ -350,6 +397,7 @@
         $('participantsCount').textContent = state.participants;
         $('activePhraseDisplay').textContent = state.phrase;
         $('ringPhraseLabel').textContent = state.phrase;
+        $('sayyidNoteDisplay').classList.toggle('hidden', state.phrase !== 'سيّد الاستغفار');
         $('soundToggleBtn').textContent = state.soundEnabled ? 'الصوت: مفعّل' : 'الصوت: مكتوم';
         $('maghribSourceLabel').textContent = state.useAutoMaghrib ? '(المغرب تلقائي)' : '(المغرب يدوي: ' + state.maghribTime + ')';
 
@@ -554,6 +602,9 @@
         });
 
         $('openAdminModalBtn').addEventListener('click', function () {
+          isResetUnlocked = false;
+          $('adminPinInput').value = '';
+          syncResetLockUI();
           $('goalInput').value = state.dailyGoal;
           $('maghribTimeInput').value = state.maghribTime;
           $('useAutoMaghribInput').checked = state.useAutoMaghrib;
@@ -561,9 +612,20 @@
           $('adminModal').classList.add('flex');
         });
 
-        $('closeAdminModalBtn').addEventListener('click', function () {
-          $('adminModal').classList.add('hidden');
-          $('adminModal').classList.remove('flex');
+        $('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+
+        $('unlockResetBtn').addEventListener('click', function () {
+          const enteredPin = ($('adminPinInput').value || '').trim();
+          if (enteredPin !== ADMIN_RESET_PIN) {
+            isResetUnlocked = false;
+            syncResetLockUI();
+            showToast('رمز المشرف غير صحيح');
+            $('adminPinInput').focus();
+            return;
+          }
+          isResetUnlocked = true;
+          syncResetLockUI();
+          showToast('تم فتح خيار الأرشفة والتصفير');
         });
 
         $('saveAdminBtn').addEventListener('click', function () {
@@ -577,12 +639,15 @@
             dbRef.child('dailyGoal').set(state.dailyGoal);
           }
           updateUI();
-          $('adminModal').classList.add('hidden');
-          $('adminModal').classList.remove('flex');
+          closeAdminModal();
           showToast('تم حفظ الإعدادات');
         });
 
         $('archiveAndResetDailyBtn').addEventListener('click', function () {
+          if (!isResetUnlocked) {
+            showToast('أدخل رمز المشرف أولاً');
+            return;
+          }
           const cycleInfo = getCycleData(new Date());
           const nextArchive = state.archive.slice(0);
           let nextArchivedTotal = Number(state.archivedTotal) || 0;
@@ -612,8 +677,7 @@
             saveLocalState();
             updateUI();
           }
-          $('adminModal').classList.add('hidden');
-          $('adminModal').classList.remove('flex');
+          closeAdminModal();
           showToast('تمت أرشفة اليوم وبقي المجموع الكلي التراكمي محفوظاً');
         });
 
@@ -639,6 +703,7 @@
 
       loadLocalState();
       bindEvents();
+      syncResetLockUI();
       updateUI();
       initFirebaseSync();
       fetchAutoMaghribTime();
