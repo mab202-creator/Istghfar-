@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>عدّاد الاستغفار — أستغفر الله</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -28,7 +29,7 @@
     <header class="bg-white/90 backdrop-blur border border-emerald-900/10 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl md:text-2xl font-extrabold text-emerald-950">عدّاد الاستغفار اليومي</h1>
-        <p class="text-xs text-slate-600">الأستاذ محمد الشريدة • متابعة يومية حتى المغرب</p>
+        <p class="text-xs text-slate-600">متابعة يومية حتى المغرب</p>
       </div>
       <div class="flex items-center gap-2">
         <button id="soundToggleBtn" type="button" class="px-3 py-2 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">
@@ -43,12 +44,17 @@
       </div>
     </header>
 
-    <!-- المؤقت والهدف اليومي -->
+    <!-- المؤقت والهدف اليومي والعدّاد الكلي -->
     <section class="bg-white/95 border border-emerald-900/10 rounded-2xl p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-sm">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <span class="font-bold text-slate-700">مشاركات اليوم: <span id="participantsCount">0</span></span>
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="font-bold text-slate-700">مشاركات اليوم: <span id="participantsCount">0</span></span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-extrabold">
+            العدّاد الكلي: <span id="grandTotalDisplay">0</span>
+          </span>
           <span id="maghribSourceLabel" class="text-xs text-slate-500">(المغرب تلقائي)</span>
         </div>
         <div class="flex items-center gap-2 font-bold text-emerald-900" dir="ltr">
@@ -192,6 +198,7 @@
       const state = {
         sessionCount: 0,
         dailyTotal: 0,
+        archivedTotal: 0,
         participants: 0,
         dailyGoal: 1000,
         phrase: 'أستغفر الله',
@@ -256,9 +263,24 @@
         };
       }
 
+      function syncArchivedTotalFromList() {
+        if (!Array.isArray(state.archive)) state.archive = [];
+        const sumFromArchive = state.archive.reduce(function (acc, item) {
+          return acc + (Number(item && item.total) || 0);
+        }, 0);
+        if (sumFromArchive > (Number(state.archivedTotal) || 0)) {
+          state.archivedTotal = sumFromArchive;
+        }
+      }
+
+      function getGrandTotal() {
+        return (Number(state.archivedTotal) || 0) + (Number(state.dailyTotal) || 0);
+      }
+
       function archiveCurrentCycleIfNeeded(cycleInfo) {
         if (!state.cycleId || state.cycleId === cycleInfo.cycleId) return;
         if (state.dailyTotal > 0) {
+          state.archivedTotal = (Number(state.archivedTotal) || 0) + state.dailyTotal;
           state.archive.unshift({
             date: state.cycleId,
             total: state.dailyTotal,
@@ -280,12 +302,14 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            Object.assign(state, parsed);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              Object.assign(state, parsed);
+            }
           }
         } catch (e) {}
+        syncArchivedTotalFromList();
         const cycleInfo = getCycleData(new Date());
         if (!state.cycleId) state.cycleId = cycleInfo.cycleId;
       }
@@ -306,9 +330,11 @@
       }
 
       function updateUI() {
+        const grandTotal = getGrandTotal();
         $('sessionCountDisplay').textContent = state.sessionCount;
         $('pendingSubmitCount').textContent = state.sessionCount;
         $('dailyTotalDisplay').textContent = state.dailyTotal;
+        $('grandTotalDisplay').textContent = grandTotal;
         $('dailyGoalDisplay').textContent = state.dailyGoal;
         $('participantsCount').textContent = state.participants;
         $('activePhraseDisplay').textContent = state.phrase;
@@ -372,19 +398,19 @@
         ctx.fillStyle = '#0f3d2e';
         ctx.textAlign = 'center';
         ctx.font = 'bold 34px Tajawal, sans-serif';
-        ctx.fillText('عدّاد الاستغفار اليومي', canvas.width / 2, 115);
+        ctx.fillText('عدّاد الاستغفار اليومي', canvas.width / 2, 110);
 
         ctx.fillStyle = '#b45309';
         ctx.font = 'bold 28px Tajawal, sans-serif';
-        ctx.fillText(state.phrase, canvas.width / 2, 180);
+        ctx.fillText(state.phrase, canvas.width / 2, 170);
 
         ctx.fillStyle = '#111827';
-        ctx.font = 'bold 76px Tajawal, sans-serif';
-        ctx.fillText(String(state.dailyTotal), canvas.width / 2, 285);
+        ctx.font = 'bold 72px Tajawal, sans-serif';
+        ctx.fillText(String(state.dailyTotal), canvas.width / 2, 270);
 
-        ctx.fillStyle = '#4b5563';
-        ctx.font = 'bold 22px Tajawal, sans-serif';
-        ctx.fillText('مجموع اليوم • الهدف: ' + state.dailyGoal, canvas.width / 2, 345);
+        ctx.fillStyle = '#0f3d2e';
+        ctx.font = 'bold 24px Tajawal, sans-serif';
+        ctx.fillText('العدّاد الكلي: ' + getGrandTotal() + '  •  الهدف: ' + state.dailyGoal, canvas.width / 2, 345);
       }
 
       function bindEvents() {
@@ -480,6 +506,7 @@
         $('archiveAndResetDailyBtn').addEventListener('click', function () {
           const cycleInfo = getCycleData(new Date());
           if (state.dailyTotal > 0) {
+            state.archivedTotal = (Number(state.archivedTotal) || 0) + state.dailyTotal;
             state.archive.unshift({
               date: state.cycleId || cycleInfo.cycleId,
               total: state.dailyTotal,
